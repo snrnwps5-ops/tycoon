@@ -2219,7 +2219,7 @@ try{ [80,400,1200,3000].forEach(t=>setTimeout(resize,t)); addEventListener('page
 /* v2.96 ① 조명 재튜닝 — 하늘광은 낮추고(그늘은 진하게) 키 라이트는 따뜻하게 올려 입체감을 살린다.
    필·바운스·림은 낮은 강도로 색만 보태고, 노출은 ACES 기준 1.005로 과하지 않게 잡는다.
    그림자 설정(mapSize·bias·카메라)·자동 화질 전환 금지는 v2.95 그대로. */
-const hemiL=new THREE.HemisphereLight(0xfff6e8,0xb98a60,0.22); scene.add(hemiL);
+const hemiL=new THREE.HemisphereLight(0xfff6e8,0xb98a60,0.22); scene.add(hemiL); if(V335) try{ const H=[['#fff6e8','#b98a60'],['#edf6ff','#a58d77'],['#f3f5ff','#a68d80'],['#e8faf6','#9a9584'],['#ffefd8','#aa8065'],['#eef1ff','#9290a1']][STG]; if(H){ hemiL.color.set(H[0]); hemiL.groundColor.set(H[1]); } }catch(e){}   /* v3.36 GPT 23차 #10: 지점별 하늘광 온도(대구 따뜻·부산 시원·서울 중립…) */
 const sun=new THREE.DirectionalLight(0xfff4dc,1.32); sun.position.set(11,21,9); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0005; sun.shadow.normalBias=0.035;
 Object.assign(sun.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:70}); scene.add(sun); scene.add(sun.target);
 const fillL=new THREE.DirectionalLight(0xcfe2ff,0.32); fillL.position.set(-12,12,-9); fillL.userData.v288=1; scene.add(fillL); scene.add(fillL.target);
