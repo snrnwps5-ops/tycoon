@@ -4424,6 +4424,7 @@ function juiceTick(dt){
   try{ v324Tray(dt); }catch(e){}
   try{ if(V331.list.length) v331Tick(dt); }catch(e){}
   try{ if(V336V.length||V336C.act.length) v336Tick(dt); }catch(e){}
+  v336Hl(dt);
   try{ for(let i=V336P.length-1;i>=0;i--){ const q=V336P[i]; q.t+=dt; const k=Math.min(1,q.t/0.18); q.g.scale.setScalar(q.b*(1+0.12*Math.sin(Math.PI*k))); if(k>=1){ q.g.scale.setScalar(q.b); V336P.splice(i,1); } } }catch(e){}
   try{ if(window.__LINE) window.__LINE.forEach(ch=>animChar(ch,0,dt,false)); if(window.__KLINE) window.__KLINE.forEach(k=>k.mx.update(dt)); }catch(e){}
   try{ if(SPRT.list.length) v327SprTick(dt); }catch(e){}
@@ -4558,6 +4559,13 @@ setTimeout(v335Sweep,50); setTimeout(v335Sweep,4600);   /* 3초 뒤 붙는 매�
 var V336P=[];   /* v3.36: 전달 팝 */
 var V336V=[], V336C={pool:[],act:[]};
 function v336Coins(x,y,z,n){ for(let k=0;k<n&&V336C.act.length<12;k++){ const m=V336C.pool.pop()||new THREE.Mesh(gget('v336coin',()=>new THREE.CylinderGeometry(0.075,0.075,0.022,12)),mat('#ffd23f')); m.position.set(x,y,z); m.rotation.set(Math.PI/2*Math.random(),0,0); m.scale.setScalar(1); scene.add(m); const a=Math.random()*Math.PI*2; V336C.act.push({m,t:0,L:0.25+Math.random()*0.1,v:new THREE.Vector3(Math.cos(a)*1.3,1.9+Math.random()*0.6,Math.sin(a)*1.3)}); } }
+/* v3.36 GPT 17차 #6: 손님이 원하는 상품이 처음 보일 때, 그 상품 선반 바닥에 1.5초 오렌지 테두리(화면에 한 곳만) */
+var V336H={m:null,t:0};
+function v336Hl(dt){ try{ if(dayState!=='run') return; if(V336H.t<=0){ for(let i=0;i<custs.length;i++){ const c=custs[i]; if(!c.want||c._hl||c.served) continue; c._hl=1; if(player.stack.includes(c.want)) continue; const s=srcOf(c.want); if(!s||!s.on) continue;
+        if(!V336H.m){ const t=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h); g.strokeStyle='#ff8a3c'; g.lineWidth=10; const r=26; g.beginPath(); g.moveTo(8+r,8); g.arcTo(w-8,8,w-8,h-8,r); g.arcTo(w-8,h-8,8,h-8,r); g.arcTo(8,h-8,8,8,r); g.arcTo(8,8,w-8,8,r); g.closePath(); g.stroke(); },256,160);
+          V336H.m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.2),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false})); V336H.m.rotation.x=-Math.PI/2; V336H.m.renderOrder=3; scene.add(V336H.m); }
+        V336H.m.position.set(s.x,0.125,s.z+0.75); V336H.t=1.5; V336H.m.visible=true; break; } }
+    if(V336H.t>0&&V336H.m){ V336H.t-=dt; const k=V336H.t/1.5; V336H.m.material.opacity=Math.min(1,k*3)*(0.75+0.25*Math.sin(performance.now()/90)); V336H.m.scale.setScalar(1+0.05*(1-k)); if(V336H.t<=0) V336H.m.visible=false; } }catch(e){} }
 function v336Tick(dt){ for(let i=V336V.length-1;i>=0;i--){ const q=V336V[i]; q.t+=dt; const k=Math.min(1,q.t/0.2); q.m.scale.setScalar(k<0.4?1+0.12*(k/0.4):1.12*(1-(k-0.4)/0.6)); if(k>=1){ if(q.m.parent) q.m.parent.remove(q.m); V336V.splice(i,1); } }
   for(let i=V336C.act.length-1;i>=0;i--){ const q=V336C.act[i]; q.t+=dt; q.m.position.addScaledVector(q.v,dt); q.v.y-=7*dt; q.m.rotation.x+=dt*12; q.m.scale.setScalar(Math.max(0.01,1-q.t/q.L)); if(q.t>=q.L){ scene.remove(q.m); V336C.pool.push(q.m); V336C.act.splice(i,1); } } }
 var V331={cache:{},list:[]};
