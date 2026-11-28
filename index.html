@@ -7594,6 +7594,8 @@ try{ const st=document.createElement('style'); st.textContent='body.ftue #bbar,b
   document.head.appendChild(st);
   const a=document.createElement('div'); a.id='ftArrow'; a.innerHTML='<i>👇</i>'; document.body.appendChild(a);
   const h=document.createElement('div'); h.id='ftHint'; document.body.appendChild(h); }catch(e){}
+/* v3.36 GPT 24차 #1: 튜토리얼 힌트가 떠 있는 동안 직원 이름표를 숨기고(겹침 방지) 사라지면 0.15초에 걸쳐 복원 */
+try{ const st=document.createElement('style'); st.textContent='#labels .ntag{transition:opacity .15s}body.v336fh #labels .ntag{opacity:0!important}'; document.head.appendChild(st); setInterval(()=>{ try{ const e=document.getElementById('ftHint'); let on=false; if(e){ const cs=getComputedStyle(e); on=cs.display!=='none'&&cs.visibility!=='hidden'&&+cs.opacity>0.2&&e.offsetHeight>4&&!!e.textContent.trim(); } if(!on){ const t=document.getElementById('toast'); if(t){ const cs=getComputedStyle(t), r=t.getBoundingClientRect(); on=cs.display!=='none'&&+cs.opacity>0.3&&r.height>6&&r.top<(innerHeight*0.4); } }   /* 위쪽 토스트도 같은 처리 */ document.body.classList.toggle('v336fh',on); }catch(_){} },250); }catch(e){}
 /* v3.10: 화면 단순화 — 상단 지점·소리·타이틀·저장, 오른쪽 카메라·꾸미기, 하단 랭킹 버튼을 숨기고
    설정창 맨 위 '바로가기'로 옮긴다(원래 버튼을 그대로 눌러 주므로 기능·저장은 그대로). 층 버튼은 2층이 열린 뒤에만. */
 try{ const st=document.createElement('style'); st.textContent='body #branchBtn,body #mute,body #back,body #saveChip,body #camctl,body #intBtn,body #mapBtn,body #v275ch{display:none!important}body.v310one #v287fl{display:none!important}'+
