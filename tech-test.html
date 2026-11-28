@@ -4423,6 +4423,7 @@ function juiceTick(dt){
   for(let a=0;a<SRC.length;a++){ const sm=SRC[a].sm; for(let i=0;i<sm.length;i++) if(sm[i]._pop!=null) juicePop(sm[i],dt); }
   try{ v324Tray(dt); }catch(e){}
   try{ if(V331.list.length) v331Tick(dt); }catch(e){}
+  try{ if(V336V.length||V336C.act.length) v336Tick(dt); }catch(e){}
   try{ for(let i=V336P.length-1;i>=0;i--){ const q=V336P[i]; q.t+=dt; const k=Math.min(1,q.t/0.18); q.g.scale.setScalar(q.b*(1+0.12*Math.sin(Math.PI*k))); if(k>=1){ q.g.scale.setScalar(q.b); V336P.splice(i,1); } } }catch(e){}
   try{ if(window.__LINE) window.__LINE.forEach(ch=>animChar(ch,0,dt,false)); if(window.__KLINE) window.__KLINE.forEach(k=>k.mx.update(dt)); }catch(e){}
   try{ if(SPRT.list.length) v327SprTick(dt); }catch(e){}
@@ -4555,6 +4556,10 @@ function v335Sweep(){ if(!V335) return; const bb=new THREE.Box3(), sz=new THREE.
   window.__V335N=n; }
 setTimeout(v335Sweep,50); setTimeout(v335Sweep,4600);   /* 3초 뒤 붙는 매장 디테일(V289)까지 한 번 더 */
 var V336P=[];   /* v3.36: 전달 팝 */
+var V336V=[], V336C={pool:[],act:[]};
+function v336Coins(x,y,z,n){ for(let k=0;k<n&&V336C.act.length<12;k++){ const m=V336C.pool.pop()||new THREE.Mesh(gget('v336coin',()=>new THREE.CylinderGeometry(0.075,0.075,0.022,12)),mat('#ffd23f')); m.position.set(x,y,z); m.rotation.set(Math.PI/2*Math.random(),0,0); m.scale.setScalar(1); scene.add(m); const a=Math.random()*Math.PI*2; V336C.act.push({m,t:0,L:0.25+Math.random()*0.1,v:new THREE.Vector3(Math.cos(a)*1.3,1.9+Math.random()*0.6,Math.sin(a)*1.3)}); } }
+function v336Tick(dt){ for(let i=V336V.length-1;i>=0;i--){ const q=V336V[i]; q.t+=dt; const k=Math.min(1,q.t/0.2); q.m.scale.setScalar(k<0.4?1+0.12*(k/0.4):1.12*(1-(k-0.4)/0.6)); if(k>=1){ if(q.m.parent) q.m.parent.remove(q.m); V336V.splice(i,1); } }
+  for(let i=V336C.act.length-1;i>=0;i--){ const q=V336C.act[i]; q.t+=dt; q.m.position.addScaledVector(q.v,dt); q.v.y-=7*dt; q.m.rotation.x+=dt*12; q.m.scale.setScalar(Math.max(0.01,1-q.t/q.L)); if(q.t>=q.L){ scene.remove(q.m); V336C.pool.push(q.m); V336C.act.splice(i,1); } } }
 var V331={cache:{},list:[]};
 function v331On(){ if(window.V331ON===false) return false; if(window.V331ON===true) return true; try{ const q=(location.search.match(/[?&]ai3d=([01])/)||[])[1]; if(q==='1') localStorage.removeItem('v331on'); if(q==='0') localStorage.setItem('v331on','0'); return localStorage.getItem('v331on')!=='0'; }catch(_){ return true; } }
 function v331Load(key){ V331.pr=V331.pr||{}; if(V331.pr[key]) return V331.pr[key]; return V331.pr[key]=new Promise((res,rej)=>{ if(V331.cache[key]) return res(V331.cache[key]); const go=()=>{ try{ const bin=Uint8Array.from(atob(window.CHR3D[key]),c=>c.charCodeAt(0)).buffer; new THREE.GLTFLoader().parse(bin,'',g=>{ V331.cache[key]=g; res(g); },rej); }catch(e){ rej(e); } };
@@ -5260,7 +5265,7 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
   } else if(player.speed>=PICKSLOW||CARRY){ PKH.s=null; PKH.t=0; }
   // cash
   /* v2.10: 계산대 현금 회수는 '영업 중(run)'에만 — 마감 연출(end)·정산창(result)에서 회수되면 영수증 스냅샷과 HUD 현금이 어긋난다. 남은 현금은 다음 날 그대로 있다가 회수된다. */
-  cashT-=dt; if(dayState==='run'&&cashVal>0&&cashT<=0&&Math.hypot(player.pos.x-CASH.x,player.pos.z-CASH.z)<1.2){ const take=Math.min(cashVal,Math.max(10,Math.ceil(cashVal*0.18))); cashVal-=take; money+=take; dayColl+=take; S.stats.earn+=take; rebuildCash(); cashT=0.06; juiceCash(); flyToHud(new THREE.Vector3(CASH.x,0.6,CASH.z)); fly(bundle(),new THREE.Vector3(CASH.x+(Math.random()-0.5)*0.6,0.2+Math.ceil(CASH.meshes.length/4)*0.14,CASH.z+(Math.random()-0.5)*0.4),()=>player.pos.clone().setY(1.4),0.26); }
+  cashT-=dt; if(dayState==='run'&&cashVal>0&&cashT<=0&&Math.hypot(player.pos.x-CASH.x,player.pos.z-CASH.z)<1.2){ const take=Math.min(cashVal,Math.max(10,Math.ceil(cashVal*0.18))); cashVal-=take; money+=take; dayColl+=take; S.stats.earn+=take; const _prev=CASH.meshes.slice(); rebuildCash(); if(cashVal<=0) try{ _prev.forEach(m=>{ CASH.g.add(m); V336V.push({m,t:0}); }); v336Coins(CASH.x,0.45,CASH.z,4); }catch(e){}   /* v3.36 GPT 19차 #4: 마지막 회수 — 남은 더미 1→1.12→0(0.2초) + 코인 4개 */ cashT=0.06; juiceCash(); flyToHud(new THREE.Vector3(CASH.x,0.6,CASH.z)); fly(bundle(),new THREE.Vector3(CASH.x+(Math.random()-0.5)*0.6,0.2+Math.ceil(CASH.meshes.length/4)*0.14,CASH.z+(Math.random()-0.5)*0.4),()=>player.pos.clone().setY(1.4),0.26); }
   // customers
   if(dayState==='run'){ dayT-=dt; const cfg=dayCfg(S.day); if(dayT<=0) endDay(false); try{ v282SpawnWatch(); }catch(e){} spawnT-=dt*loadK()*(typeof V287!=='undefined'?V287.spawnMul():1)*(cfg.spawn||1)*(V278PK.on?V278PKSPAWN:1)*(S.womD===S.day?S.womK:1)*(SEASON==='bf'?1.1:1)*(dayEv==='sale'?1.4:dayEv==='rain'?0.75:1)*mktSpawnMul(); if(cfg.wave){ waveT-=dt; if(waveT<=0&&dayT>12){ waveT=34; bigBanner('🎤 키노트 종료!','손님이 몰려와요'); snd('level_up',0.4,0.8); for(let k=0;k<3;k++) setTimeout(spawnCust,k*350); } } if(dayEv==='influ'&&!influDone&&dayT<cfg.dur*0.65){ const n0=custs.length; spawnCust(); if(custs.length>n0){ influDone=1; const c=custs[custs.length-1]; c.influ=1; c.vip=0; c.flight=0; c.pat=c.patMax=Math.max(c.patMax,32); c._lt=null; addAura(c); toast('📸 인플루언서가 왔어요! 완벽하게 응대하세요',3.5); } } if(spawnT<=0){ spawnT=((S.day===0&&S.stats.srv<5?1.8:3.0)+Math.random()*1.5)*v275TrSpawnI(); spawnCust(); } }
   else if(dayState==='end'){ dayEndT-=dt; if(dayEndT<=0&&!quizOpen){ dayState='result'; showResult(); } }
