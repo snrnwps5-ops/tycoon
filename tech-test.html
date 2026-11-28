@@ -5254,7 +5254,7 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
     const mx=ix*k, mz=iz*k;
     navPlayerStep(mx,mz);   /* v2.93: 축별 충돌 + 모서리 슬라이딩 + 끼임 탈출을 3D와 똑같이 */
     player.face=Math.atan2(mx,mz); player.speed=sp; } else player.speed=0;
-  player.ch.g.position.copy(player.pos); player.ch.g.rotation.y=angLerp(player.ch.g.rotation.y,player.face,Math.min(1,dt*12)); animChar(player.ch,player.speed,dt,player.stack.length>0); layoutStack(player);
+  player.ch.g.position.copy(player.pos); player.ch.g.rotation.y=angLerp(player.ch.g.rotation.y,player.face,Math.min(1,dt*15));   /* v3.36 GPT 27차 #5: 시각 회전만 보간(이동은 즉시) — 95% 도달 약 0.2초 */ animChar(player.ch,player.speed,dt,player.stack.length>0); layoutStack(player);
   // shelves restock + pick
   pickT-=dt; invTick(dt); tickRain(dt); tickSnow(dt); comboTick(dt); try{ v278PkTick(dt); }catch(e){} lpTick(dt); expTick(dt); autoTick(dt); inv2Tick(dt); try{ repTick(dt); }catch(e){} clsTick(dt); hubTick(dt); tickMarkers(performance.now()/1000); occTick(); truckTick(dt); carryTick(dt);
   SRC.forEach(s=>{ if(!s.on) return; s.tt+=dt; if(s.tt>(leadOn('biz')?1.8:2.2)&&s.n<s.max&&S.inv[s.t]>0&&hasCrew('runner')){ s.tt=0; s.n++; S.inv[s.t]--; layoutSrc(s); } });
@@ -5312,12 +5312,12 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
       if(c.el.style.display!=='block'){ c.el.style.display='block'; c._lt=null; }   /* v2.80: 다시 보일 때 폭·높이를 새로 잰다 */
       setLabel(c); const s=c.el.querySelector('s'); if(s){ let pc; if(c.st==='repair') pc=(1-c.rt/3.5)*100; else if(c.st==='xfer') pc=Math.min(100,c.xt/3*100); else if(c.st==='lab'&&c.labJ&&c.labJ.ph==='fix'){ const _j=c.labJ; pc=(1-Math.max(0,_j.rt)/Math.max(0.1,_j.rt0))*100; if(_j.needPart) pc=Math.min(pc,92); } else if(c.st==='lab'&&c.labJ){ const _j=c.labJ; pc=Math.max(0,Math.min(100,_j.pat/Math.max(1,_j.patMax)*100)); } else pc=Math.max(0,c.pat/c.patMax*100); s.style.width=Math.max(0,Math.min(100,pc))+'%'; const _q=Math.round(Math.max(0,Math.min(100,pc))/5)*5; if(c._pf!==_q){ c._pf=_q; c.el.style.setProperty('--pf',_q); c.el.style.setProperty('--pc',_q>50?'#2fbf5f':_q>25?'#f0a020':'#e8402f'); const _h=_q<=25&&c.st!=='repair'&&c.st!=='xfer'; if(_h&&!c.el.classList.contains('v322h')){ c.el.classList.add('v336pp'); const _e=c.el; setTimeout(()=>_e.classList.remove('v336pp'),220); } c.el.classList.toggle('v322h',_h); } } lbPlace(c.el,c.pos,2.05,Math.hypot(player.pos.x-c.pos.x,player.pos.z-c.pos.z)); }
     else if(c.st==='leave'){ if(walkTo(c,dt,3.4)){ scene.remove(c.ch.g); c.el.remove(); custs.splice(k,1); continue; } }
-    c.ch.g.position.copy(c.pos); c.ch.g.rotation.y=angLerp(c.ch.g.rotation.y,c.face,Math.min(1,dt*10)); animChar(c.ch,c.speed,dt,false); }
+    c.ch.g.position.copy(c.pos); c.ch.g.rotation.y=angLerp(c.ch.g.rotation.y,c.face,Math.min(1,dt*15)); animChar(c.ch,c.speed,dt,false); }
   lbFlush();
   // staff AI
   staff.forEach(s=>{ s.speed=0; try{ if(V287.offStaff(s)) return; }catch(e){} const sat=s.crew.sat==null?70:s.crew.sat, SM=sat>=80?1.15:sat<40?0.8:1; const SP=3.0*s.crew.spd*(1+0.08*(s.crew.lv-1))*SM*gradeSyn()*(s.crew.boostT>time?(s.crew.boostK||1.15):1)*(s.kind==='runner'&&leadOn('biz')?1.10:1), ACC=Math.min(0.98,s.crew.acc+0.04*(s.crew.lv-1)-(sat<40?0.1:0)+(s.crew.boostT>time?0.03:0)); s.sp=SP;
     placeTag(s.el,s.pos,2.0);
-    if(s.kind==='mgr'&&mgrTick(s,dt,SP)){ s.ch.g.position.copy(s.pos); s.ch.g.rotation.y=angLerp(s.ch.g.rotation.y,s.face,Math.min(1,dt*10)); animChar(s.ch,s.speed,dt,false); return; }
+    if(s.kind==='mgr'&&mgrTick(s,dt,SP)){ s.ch.g.position.copy(s.pos); s.ch.g.rotation.y=angLerp(s.ch.g.rotation.y,s.face,Math.min(1,dt*15)); animChar(s.ch,s.speed,dt,false); return; }
     if(s.kind!=='mgr'){ if(s._hj&&!s.job) s.crew.dj=(s.crew.dj||0)+1; s._hj=!!s.job; }
     if(s.kind==='greet'||s.kind==='spec'||s.kind==='mgr'){
       if(s.state==='idle'){ let job=null;
@@ -5333,7 +5333,7 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
           else if(s.kind==='mgr'){ MGRS.day.esc++; s.crew.dj=(s.crew.dj||0)+1; c.quiet=1; c.happy=1; if(c.spType==='esc') spServed(c); floatText(new THREE.Vector3(c.pos.x,2.4,c.pos.z),'매니저님 덕분에 풀렸어요','say'); custLeave(c,true,10); }
           else { if(c.type==='sw'){ if(ok){ S.stats.ok++; custLeave(c,true,30); } else { c.quiet=1; floatText(new THREE.Vector3(c.pos.x,2.4,c.pos.z),'음… 잘 모르겠네요','say'); custLeave(c,true,0); } }
             else { const T=c.type==='tour'?c.tq.t:c.bq.t; if(T){ c.want=T; c.specOk=ok; c.st='want'; c.pat=Math.max(c.pat,30); } else custLeave(c,true,25); } } } }
-      s.ch.g.position.copy(s.pos); s.ch.g.rotation.y=angLerp(s.ch.g.rotation.y,s.face,Math.min(1,dt*10)); animChar(s.ch,s.speed,dt,false); return; }
+      s.ch.g.position.copy(s.pos); s.ch.g.rotation.y=angLerp(s.ch.g.rotation.y,s.face,Math.min(1,dt*15)); animChar(s.ch,s.speed,dt,false); return; }
     if(s.state==='idle'){ let job=null, dxJob=false, csJob=false;
       if(s.kind==='runner'){
         /* v2.2: 교육(Lv2+) 받은 재고 담당은 구입·투어 상담 대기 손님을 스스로 맡아 상담해요 */
@@ -5364,7 +5364,7 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
       else if(src.n<=0){ const j=s.job; s.state='idle'; s.t=0; if(j){ j.claim=null; j.noSt=time+8; } s.job=null; toast((IT[src.t]?IT[src.t].n:'수리')+' 부품 부족 · 발주 필요'); }
       else { s.t+=dt; if(s.t>0.3&&src.n>0){ s.t=0; src.n--; useStock(src.t); layoutSrc(src); s.stack.push(s.job.want); s.state='deliver'; spServed(s.job); s.wp=[custSpot(s,s.job)]; } } } }
     else if(s.state==='deliver'){ const c=s.job; if(!custs.includes(c)||c.st==='leave'||c.served){ refundStack(s); s.state='idle'; s.job=null; if(c) c.claim=null; } else if(walkTo(s,dt,SP)){ s.stack.pop(); c.claim=null; spServed(c); c.served=1; if(c.type==='pick'){ c.waited=c.patMax-c.pat; if(c.xfer){ c.st='xfer'; c.xt=0; } else custLeave(c,true,15); } else if(c.type==='buy'||c.type==='tour'){ custLeave(c,true,Math.round((c.want==='l'?60:c.want==='p'?45:30)*(c.specOk?1.5:1)*(c.tourist?1.3:1))); } else { c.st='repair'; c.rt=7.0; c.waited=c.patMax-c.pat; if(!c.backed) c.backed=Math.random()<0.85?1:0; } s.state='idle'; s.job=null; } }
-    s.ch.g.position.copy(s.pos); s.ch.g.rotation.y=angLerp(s.ch.g.rotation.y,s.face,Math.min(1,dt*10)); animChar(s.ch,s.speed,dt,s.stack.length>0); layoutStack(s); });
+    s.ch.g.position.copy(s.pos); s.ch.g.rotation.y=angLerp(s.ch.g.rotation.y,s.face,Math.min(1,dt*15)); animChar(s.ch,s.speed,dt,s.stack.length>0); layoutStack(s); });
   // pads
   PADS.forEach(p=>{ const vis=padVisible(p); p.m.visible=vis; if(!vis) return; const on=Math.abs(player.pos.x-p.x)<0.75&&Math.abs(player.pos.z-p.z)<0.75;
     if(on){ p.hold=(p.hold||0)+dt; if(p.hold>0.8&&money>0){ const pay=Math.min(money,Math.max(1,p.price*dt*1.5),p.price-p.paid); money-=pay; p.paid+=pay; S.paid=S.paid||{}; S.paid[p.id]=p.paid; if(Math.random()<dt*14) snd('coin',0.15,1.4); drawPad(p); /* v3.21: 영상처럼 지폐가 사장님 → 패드로 줄줄이 날아 들어가고, 패드가 두근거린다 */ p._ft=(p._ft||0)-dt; if(p._ft<=0){ p._ft=0.07; try{ fly(bundle(),player.pos.clone().setY(1.3),()=>new THREE.Vector3(p.x+(Math.random()-0.5)*0.5,0.12,p.z+(Math.random()-0.5)*0.5),0.28); }catch(_){} } p._pt=(p._pt||0)+dt; p._pk=Math.sin(Math.PI*((p._pt%0.18)/0.18)); p.m.scale.setScalar(1+0.04*p._pk);   /* v3.36 GPT 20차 #5: 0.18초 펄스(1→1.04→1), 채움부 밝기는 drawPad가 _pk로 */ if(p.paid>=p.price-0.01){ p.m.scale.setScalar(1); const _first=!S.unl.length; unlock(p); try{ confetti(p.x,1.6,p.z,_first?40:8); }catch(_){}   /* v3.36 GPT 17차 #9: 첫 설치만 큰 축포, 이후는 8개 */ } } } else { p.hold=0; if(p._pk){ p._pk=0; drawPad(p); } if(p.m.scale.x!==1) p.m.scale.setScalar(1); } });
