@@ -1223,8 +1223,16 @@ const TS=[
   {name:'메가 테크 글로벌 본사',sign:'MEGA GLOBAL LOGISTICS',signBg:'#0b1626',signFg:'#ffffff',signLine:'#2f6fd8',ground:'#86c46e',floor:['#f1efea','#e8e5df','#c8c3ba'],wall:['#ffffff','#f3f3f1','#c9c9c4'],cap:'#0b1626',table:'table_medium_long',acc:'#2f6fd8',promo:['#0b1626','#2f6fd8'],out:'campus'}][STG];
 THM.ground=TS.ground; if(STG===0) THM.wood=['#c98a52','#b97a45','#d49860','#c08048'];
 /* v3.35 새 아트 방향(GPT 컨셉 1안: 크림 바탕·민트 메인·오렌지 포인트, 둥근 장난감 가구). 1지점(대구)부터 시범. 끄기: localStorage v335off='1' */
-var V335=(STG===0)&&(function(){ try{ return window.V335!==false&&localStorage.getItem('v335off')!=='1'; }catch(e){ return true; } })();
-if(V335){ TS.wall=['#fff7ea','#f7ecd8','#9fdcc8']; TS.cap='#5cc6a6'; TS.signBg='#2f7f6c'; TS.ground='#8a9aa3'; THM.ground=TS.ground; TS.promo=['#5cc6a6','#ffb35c']; }   /* GPT 13차: 바깥은 저채도 청회색 배경, 매장은 주인공 */
+var V335=(function(){ try{ return window.V335!==false&&localStorage.getItem('v335off')!=='1'; }catch(e){ return true; } })();
+/* v3.35b: 지점별 팔레트(GPT 14차 A안 — 바탕 65%·지점 메인 25%·포인트 10%, 둥근 가구 규칙은 공통). 1지점(대구)은 확정값 그대로 */
+function v335Sh(h,k){ const n=parseInt(h.slice(1),16); const f=c=>Math.max(0,Math.min(255,Math.round(k>=1?c+(255-c)*(k-1):c*k))); return '#'+[n>>16&255,n>>8&255,n&255].map(c=>f(c).toString(16).padStart(2,'0')).join(''); }
+function v335Rgba(h,a){ const n=parseInt(h.slice(1),16); return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'; }
+var C335=null; if(V335){ const P=[['#f7e7c8','#8fd6bf','#ff8a3c','#e7cca2','#8a9aa3'],['#f6f1e7','#72b8e8','#ffb477','#e7e8e4','#91adb9'],['#f7f1e8','#86a3e4','#b9a2e8','#efe5d7','#99a3b4'],['#f3f7f6','#80cfc9','#f7b66a','#e1eae7','#9aafb5'],['#fff1db','#8cbad8','#f6c65e','#eed9b9','#8795a5'],['#f2f0ec','#a6afca','#e6bc72','#e8e5e0','#8e98aa']][STG]||['#f7e7c8','#8fd6bf','#ff8a3c','#e7cca2','#8a9aa3'];
+  C335={bg:P[0],mn:P[1],pt:P[2],fl:P[3],ground:P[4],mnL:v335Sh(P[1],1.45),mnM:v335Sh(P[1],0.82),mnD:v335Sh(P[1],0.55),ink:v335Sh(P[1],0.34),ptL:v335Sh(P[2],1.25),wallA:v335Sh(P[0],1.5),wallB:v335Sh(P[0],1.15)};
+  if(STG===0) Object.assign(C335,{mn:'#98d2c0',mnB:'#8fd6bf',mnL:'#bfe9dc',mnM:'#5cc6a6',mnM2:'#5cc0a2',mnD:'#3f8f7e',mnD2:'#3fa58c',ink:'#2f7f6c',pt:'#ff8a3c',ptL:'#ffb35c',wallA:'#fff7ea',wallB:'#f7ecd8',wallC:'#9fdcc8',door:'#a8e0cf'});
+  if(STG===5) C335.mnD='#667392';   /* GPT 15차: 본사는 짙은 보조색을 조금 남겨 개성 유지 */ C335.mnB=C335.mnB||C335.mn; C335.mnM2=C335.mnM2||C335.mnM; C335.mnD2=C335.mnD2||C335.mnD; C335.wallC=C335.wallC||C335.mnL; C335.door=C335.door||C335.mnL;
+  TS.wall=[C335.wallA,C335.wallB,C335.wallC]; TS.cap=C335.mnM; TS.signBg=C335.ink; TS.ground=C335.ground; THM.ground=TS.ground; TS.promo=[C335.mnM,C335.ptL];
+  if(STG>0) TS.floor=[v335Sh(C335.fl,0.97),v335Sh(C335.fl,0.92),v335Sh(C335.fl,0.8)]; }   /* GPT 13차: 바깥은 저채도 배경, 매장은 주인공 */
 
 /* ===== v2.30: 멀티 지점 프랜차이즈 — 매장 간 자유 이동 및 지점별 독립 스냅샷 보존 ===== */
 function switchBranch(targetStage){
@@ -3346,10 +3354,10 @@ let INBLAB=null, inbLabKey='';
 function inbLabel(sub){ const k=String(sub||''); if(k===inbLabKey&&INBLAB) return; inbLabKey=k;
   const lt=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h);
     const R=(x,y,ww,hh,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+ww,y,x+ww,y+hh,r); g.arcTo(x+ww,y+hh,x,y+hh,r); g.arcTo(x,y+hh,x,y,r); g.arcTo(x,y,x+ww,y,r); g.closePath(); };
-    g.fillStyle=V335?'rgba(255,246,230,.94)':'rgba(17,24,39,.86)'; R(3,4,w-6,h-8,18); g.fill(); g.strokeStyle=V335?'#4fb89a':'#ffb020'; g.lineWidth=5; R(3,4,w-6,h-8,18); g.stroke();
+    g.fillStyle=V335?'rgba(255,246,230,.94)':'rgba(17,24,39,.86)'; R(3,4,w-6,h-8,18); g.fill(); g.strokeStyle=V335?C335.mnM:'#ffb020'; g.lineWidth=5; R(3,4,w-6,h-8,18); g.stroke();
     g.textAlign='center'; g.textBaseline='middle';
-    g.fillStyle=V335?'#ff7a1a':'#ffd23f'; g.font='bold 46px "Pretendard",sans-serif'; g.fillText('입고 구역',w/2,h*0.31);
-    g.fillStyle=V335?'#2f6f60':'#ffffff'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.fillText(k||'박스 → 선반',w/2,h*0.70); },384,150);
+    g.fillStyle=V335?C335.pt:'#ffd23f'; g.font='bold 46px "Pretendard",sans-serif'; g.fillText('입고 구역',w/2,h*0.31);
+    g.fillStyle=V335?C335.ink:'#ffffff'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.fillText(k||'박스 → 선반',w/2,h*0.70); },384,150);
   if(!INBLAB){ INBLAB=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.74),   /* v3.13: 바닥 '입고 구역' 표지 1.3배 — 폰에서 글자가 안 읽히던 것 */ new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));
     INBLAB.rotation.x=-Math.PI/2; INBLAB.position.set(DOCK.x,FLOOR_Y.dock+0.002,DOCK.z+0.50); INBLAB.renderOrder=3; scene.add(INBLAB); }
   else { INBLAB.material.map=lt; INBLAB.material.needsUpdate=true; } }
@@ -4532,7 +4540,7 @@ function v327SprTick(dt){ const ox=CAM_OFF.x, oz=CAM_OFF.z, L=Math.hypot(ox,oz)|
    뼈 7개(몸통·머리·다리2·팔2 + 루트). 걷기(다리·팔 엇갈려 흔들기·몸 통통), 서 있기(숨쉬기), 받쳐 들기(두 팔 앞으로)를 코드로 움직인다.
    켜기: localStorage 'v331on'='1' 또는 window.V331ON=true (기본 꺼짐 — 폰 확인 뒤 켠다). */
 /* v3.35: 남은 짙은 남색 가구 재질을 새 팔레트로(재질 캐시 단위 — 같은 색을 쓰는 정적 소품 전체) */
-function v335Remap(){ if(!V335) return; const M={'#1d2433':'#3fa58c','#2a3144':'#5cc0a2','#fafbfd':'#fff6e8','#f4f5f7':'#fff3df'};
+function v335Remap(){ if(!V335) return; const M={'#1d2433':C335.mnD2,'#2a3144':C335.mnM2,'#fafbfd':v335Sh(C335.bg,1.6),'#f4f5f7':v335Sh(C335.bg,1.3)};
   try{ Object.keys(M).forEach(k=>{ if(MC[k]) MC[k].color.set(M[k]); Object.keys(MQ).forEach(q=>{ if(q.split('|')[0]===k) MQ[q].color.set(M[k]); }); }); }catch(e){} }
 setTimeout(v335Remap,0);
 /* v3.35b: 매장 안 남은 짙은 소품을 한 번 훑어 새 팔레트로 — 큰 가구는 짙은 민트, 작은 소품(기기 몸체 등)은 밝은 크림 회색. 캐릭터·텍스처 있는 것·매장 밖은 제외 */
@@ -4541,7 +4549,7 @@ function v335Sweep(){ if(!V335) return; const bb=new THREE.Box3(), sz=new THREE.
     let p=o; while(p){ if(p.userData&&p.userData.ch) return; p=p.parent; }
     const c=m.color, L=0.2126*c.r+0.7152*c.g+0.0722*c.b, mx=Math.max(c.r,c.g,c.b), mn=Math.min(c.r,c.g,c.b); if(L>0.30||(mx-mn)>0.22) return;   /* 어두운 무채색(남색·슬레이트)만 */
     bb.setFromObject(o); bb.getSize(sz); bb.getCenter(ct); if(Math.abs(ct.x)>9.3||ct.z<-10.9||ct.z>9.0||ct.y>4.2) return;
-    const big=Math.max(sz.x,sz.z)>0.7; const key=m.uuid+(big?'b':'s'); let nm=done.get(key); if(!nm){ nm=m.clone(); nm.color.set(big?'#3f8f7e':'#dfe6ea'); done.set(key,nm); } o.material=nm; n++; });
+    const big=Math.max(sz.x,sz.z)>0.7; const key=m.uuid+(big?'b':'s'); let nm=done.get(key); if(!nm){ nm=m.clone(); nm.color.set(big?C335.mnD:'#dfe6ea'); done.set(key,nm); } o.material=nm; n++; });
   window.__V335N=n; }
 setTimeout(v335Sweep,50); setTimeout(v335Sweep,4600);   /* 3초 뒤 붙는 매장 디테일(V289)까지 한 번 더 */
 var V331={cache:{},list:[]};
@@ -14260,19 +14268,19 @@ var V287=(function(){
   }
   function elevator(fl){
     try{
-      var EG=new THREE.Group(); EG.position.set(0.55,0,-9.9); G.add(EG); var _n=(typeof V335!=='undefined'&&V335&&fl===0);   /* v3.35: 1층 엘리베이터 크림·민트 */
+      var EG=new THREE.Group(); EG.position.set(0.55,0,-9.9); G.add(EG); var _n=(typeof V335!=='undefined'&&V335&&fl===0), _C=_n?C335:null;   /* v3.35: 1층 엘리베이터 크림·민트 */
       box(1.5,2.4,0.46,_n?'#fff3df':'#eef2f8',0,1.2,0,EG);
-      box(1.6,0.14,0.56,_n?'#5cc6a6':'#d7dee8',0,2.44,0,EG);
-      box(0.62,1.98,0.06,_n?'#a8e0cf':'#c3cedd',-0.34,1.0,0.24,EG);
-      box(0.62,1.98,0.06,_n?'#a8e0cf':'#c3cedd',0.34,1.0,0.24,EG);
+      box(1.6,0.14,0.56,_n?_C.mnM:'#d7dee8',0,2.44,0,EG);
+      box(0.62,1.98,0.06,_n?_C.door:'#c3cedd',-0.34,1.0,0.24,EG);
+      box(0.62,1.98,0.06,_n?_C.door:'#c3cedd',0.34,1.0,0.24,EG);
       box(0.04,1.98,0.07,'#8f9dae',0,1.0,0.25,EG);
       box(0.18,0.6,0.05,'#f7fafd',0.86,1.15,0.25,EG);
       cyl(0.05,0.05,0.03,'#ffb020',0.86,1.28,0.29,EG,12).rotation.x=Math.PI/2;
       cyl(0.05,0.05,0.03,'#5aa8ff',0.86,1.06,0.29,EG,12).rotation.x=Math.PI/2;
-      var t=lbl((fl+1)+'F',_n?'#2f7f6c':'#16324f','#ffe9a8',256,128,96);
+      var t=lbl((fl+1)+'F',_n?_C.ink:'#16324f','#ffe9a8',256,128,96);
       if(t) meshPlane(t,0.5,0.25,0,2.2,0.262,0,EG);   /* v3.11: 뒤판 앞면(0.245)과 같은 깊이라 폰에서 숫자가 깜빡였다(z-fighting) */
-      box(0.58,0.32,0.05,_n?'#2f7f6c':'#0f2036',0,2.2,0.22,EG);
-      var s2=lbl('ELEVATOR',_n?'#2f7f6c':'#16324f',_n?'#fff1d6':'#9fd8ff',256,64,30);
+      box(0.58,0.32,0.05,_n?_C.ink:'#0f2036',0,2.2,0.22,EG);
+      var s2=lbl('ELEVATOR',_n?_C.ink:'#16324f',_n?'#fff1d6':'#9fd8ff',256,64,30);
       if(s2) meshPlane(s2,0.6,0.15,0,1.98,0.285,0,EG);   /* v3.11: 문(앞면 0.27)보다 앞으로 */
       ob2(-0.22,1.32,-10.16,-9.64);
     }catch(e){}
@@ -15117,7 +15125,7 @@ var V289=(function(){
       if(window.__V289G&&window.__V289G.parent) return 1;
       var g=new THREE.Group(); g.name='v289detail'; scene.add(g); window.__V289G=g;
       var acc=(typeof TS!=='undefined'&&TS.acc)?TS.acc:'#36b39b';
-      var ink=(typeof V335!=='undefined'&&V335)?'#3f8f7e':'#1d2433', cream='#fffdf8', _v335=(typeof V335!=='undefined'&&V335);
+      var _v335=(typeof V335!=='undefined'&&V335), _C=_v335?C335:null, ink=_v335?_C.mnD:'#1d2433', cream='#fffdf8';
       /* 1) 좌우 벽 필라스터 + 트림 밴드 — 벽이 납작해 보이던 것을 기둥 리듬으로 */
       [[-8.93,1],[8.93,-1]].forEach(function(sd){
         var x=sd[0];
@@ -15136,12 +15144,12 @@ var V289=(function(){
       SH.forEach(function(q){
         var nm=(typeof IT!=='undefined'&&IT[q[0]])?IT[q[0]].n:'ITEM';
         box(1.30,0.045,0.06,'#fff4cf',q[1],1.92,-9.74,g).material=basic('#fff4cf');
-        var t=canvasTex(function(gg,w,h){ gg.fillStyle=_v335?'#2f7f6c':'#12202f'; gg.fillRect(0,0,w,h);
-          gg.fillStyle=_v335?'#ffb35c':'#7be0ff'; gg.fillRect(0,0,w,8); gg.fillStyle='#fffdf6'; gg.font='bold 44px "Pretendard",sans-serif'; gg.textAlign='center'; gg.textBaseline='middle';
+        var t=canvasTex(function(gg,w,h){ gg.fillStyle=_v335?_C.ink:'#12202f'; gg.fillRect(0,0,w,h);
+          gg.fillStyle=_v335?_C.ptL:'#7be0ff'; gg.fillRect(0,0,w,8); gg.fillStyle='#fffdf6'; gg.font='bold 44px "Pretendard",sans-serif'; gg.textAlign='center'; gg.textBaseline='middle';
           gg.fillText(nm.toUpperCase()+' ZONE',w/2,h/2+4); },256,64);
         var pm=new THREE.Mesh(new THREE.PlaneGeometry(1.18,0.28),new THREE.MeshBasicMaterial({map:t}));
         pm.position.set(q[1],2.16,-10.36); g.add(pm);
-        box(1.26,0.34,0.05,_v335?'#2f7f6c':'#0c1622',q[1],2.16,-10.40,g);
+        box(1.26,0.34,0.05,_v335?_C.ink:'#0c1622',q[1],2.16,-10.40,g);
       });
       /* 4) 입구 캐노피 + 조명 스트립 + 바닥 빛 웅덩이 */
       box(3.6,0.14,1.15,ink,0,2.60,8.12,g).material=matQ(ink,0.45,0.10);
@@ -15150,14 +15158,14 @@ var V289=(function(){
       try{ if(typeof lightPool==='function'){ [[-1.1],[0],[1.1]].forEach(function(q){ lightPool(q[0],8.5,0.9,0.9,0.26,(typeof FLOOR_Y!=='undefined'?FLOOR_Y.pool:0.13)); }); } }catch(e){}
       /* 5) 벽면 포스터 — 매장 좌우에 브랜드 포스터 프레임 */
       [[-8.90,-6.4,1],[8.90,-6.4,-1]].forEach(function(q){
-        var t=canvasTex(function(gg,w,h){ var gr=gg.createLinearGradient(0,0,0,h); gr.addColorStop(0,_v335?'#ffb35c':'#10203a'); gr.addColorStop(1,_v335?'#ff8a3c':'#2f6fd8');
-          gg.fillStyle=gr; gg.fillRect(0,0,w,h); gg.fillStyle=_v335?'#bff0df':'#7be0ff'; gg.fillRect(0,h-54,w,54);
+        var t=canvasTex(function(gg,w,h){ var gr=gg.createLinearGradient(0,0,0,h); gr.addColorStop(0,_v335?_C.ptL:'#10203a'); gr.addColorStop(1,_v335?_C.pt:'#2f6fd8');
+          gg.fillStyle=gr; gg.fillRect(0,0,w,h); gg.fillStyle=_v335?_C.mnL:'#7be0ff'; gg.fillRect(0,h-54,w,54);
           gg.fillStyle='#ffffff'; gg.font='bold 52px "Pretendard",sans-serif'; gg.textAlign='center'; gg.fillText('MEGA',w/2,86);
           gg.font='bold 30px "Noto Sans KR",sans-serif'; gg.fillText('테크 슈퍼스토어',w/2,128);
-          gg.fillStyle=_v335?'#2f6f60':'#0d1b2c'; gg.font='bold 26px "Noto Sans KR",sans-serif'; gg.fillText('NEW SEASON',w/2,h-18); },256,320);
+          gg.fillStyle=_v335?_C.ink:'#0d1b2c'; gg.font='bold 26px "Noto Sans KR",sans-serif'; gg.fillText('NEW SEASON',w/2,h-18); },256,320);
         var pl=new THREE.Mesh(new THREE.PlaneGeometry(0.92,1.24),new THREE.MeshBasicMaterial({map:t}));
         pl.position.set(q[0]+q[2]*0.02,1.52,q[1]); pl.rotation.y=q[2]>0?Math.PI/2:-Math.PI/2; g.add(pl);
-        box(0.06,1.36,1.04,_v335?'#5cc0a2':'#1d2433',q[0],1.52,q[1],g);
+        box(0.06,1.36,1.04,_v335?_C.mnM2:'#1d2433',q[0],1.52,q[1],g);
       });
       window.__V289_DETAIL=g.children.length;
       return window.__V289_DETAIL;
