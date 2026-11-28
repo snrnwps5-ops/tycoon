@@ -2059,7 +2059,7 @@ const TS=[
 THM.ground=TS.ground; if(STG===0) THM.wood=['#c98a52','#b97a45','#d49860','#c08048'];
 /* v3.35 새 아트 방향(GPT 컨셉 1안: 크림 바탕·민트 메인·오렌지 포인트, 둥근 장난감 가구). 1지점(대구)부터 시범. 끄기: localStorage v335off='1' */
 var V335=(STG===0)&&(function(){ try{ return window.V335!==false&&localStorage.getItem('v335off')!=='1'; }catch(e){ return true; } })();
-if(V335){ TS.wall=['#fff7ea','#f7ecd8','#9fdcc8']; TS.cap='#5cc6a6'; TS.signBg='#2f7f6c'; }
+if(V335){ TS.wall=['#fff7ea','#f7ecd8','#9fdcc8']; TS.cap='#5cc6a6'; TS.signBg='#2f7f6c'; TS.ground='#8a9aa3'; THM.ground=TS.ground; }   /* GPT 13차: 바깥은 저채도 청회색 배경, 매장은 주인공 */
 
 /* ===== v2.30: 멀티 지점 프랜차이즈 — 매장 간 자유 이동 및 지점별 독립 스냅샷 보존 ===== */
 function switchBranch(targetStage){
@@ -2706,8 +2706,8 @@ var STX=8.55, SBL=-8.55, SBF=7.05, SBB=-10.05, EXPW=0; const OB=[];   /* v2.98: 
 const WALLM=[];  // v2.5: 인테리어 벽 색 교체용 (벽 재질·반복·원본 텍스처)
 { const gr=new THREE.Mesh(new THREE.PlaneGeometry(120,120),mat(THM.ground)); gr.rotation.x=-Math.PI/2; gr.receiveShadow=true; scene.add(gr); }
 // street
-box(120,0.04,4,'#4a4f5c',0,0.02,14.0).castShadow=false; for(let i=-12;i<13;i++) box(1.4,0.05,0.16,'#ffffff',i*4,0.03,14.0).castShadow=false;
-{ const pt=canvasTex((g,w,h)=>{ g.fillStyle='#959ba6'; g.fillRect(0,0,w,h); const C=['#c4c8cf','#b6bbc4','#cdd0d6']; for(let y=0;y<4;y++) for(let x=0;x<4;x++){ g.fillStyle=C[(x*3+y*5)%3]; g.fillRect(x*32+2,y*32+2,28,28); } },128,128);
+box(120,0.04,4,V335?'#7d8e98':'#4a4f5c',0,0.02,14.0).castShadow=false; for(let i=-12;i<13;i++) box(1.4,0.05,0.16,'#ffffff',i*4,0.03,14.0).castShadow=false;
+{ const pt=canvasTex((g,w,h)=>{ g.fillStyle=V335?'#cfc9bd':'#959ba6'; g.fillRect(0,0,w,h); const C=V335?['#ebe7de','#e2ddd2','#efebe3']:['#c4c8cf','#b6bbc4','#cdd0d6']; for(let y=0;y<4;y++) for(let x=0;x<4;x++){ g.fillStyle=C[(x*3+y*5)%3]; g.fillRect(x*32+2,y*32+2,28,28); } },128,128);
   pt.wrapS=pt.wrapT=THREE.RepeatWrapping; pt.repeat.set(30,2.2); const sw=new THREE.Mesh(new THREE.BoxGeometry(60,0.06,4.4),new THREE.MeshLambertMaterial({map:pt})); sw.position.set(0,0.03,9.9); sw.receiveShadow=true; scene.add(sw);
   /* v2.11: 매장 좌우 인도 포장 — 세로 화면 하단/모서리에 매장 밖 잔디가 비치지 않도록(스테이지 1) */
   [[-12.01,6.0],[12.01,6.0]].forEach(([cx,w])=>{ const t=pt.clone(); t.needsUpdate=true; t.repeat.set(Math.max(1,Math.round(w/2)),9.0);
@@ -2716,23 +2716,23 @@ box(120,0.04,4,'#4a4f5c',0,0.02,14.0).castShadow=false; for(let i=-12;i<13;i++) 
      기존에는 도로 남쪽(z>14.5)과 매장 밖 월드가 120m 잔디 평면(#7fcf5c) 그대로였다.
      street 모드에서만 ① 160m 아스팔트 ② 도로 건너편 인도·연석 ③ 먼 쪽 도심 블록을 깐다. */
   if(TS.out==='street'){
-    const AS=canvasTex((g,w,h)=>{ g.fillStyle='#3b414c'; g.fillRect(0,0,w,h);
+    const AS=canvasTex((g,w,h)=>{ g.fillStyle=V335?'#758994':'#3b414c'; g.fillRect(0,0,w,h);
       for(let i=0;i<300;i++){ g.fillStyle=(i%3)?'rgba(255,255,255,.05)':'rgba(0,0,0,.08)'; g.fillRect((Math.random()*w)|0,(Math.random()*h)|0,2,2); }
-      g.strokeStyle='rgba(18,22,30,.5)'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2); },128,128);
+      g.strokeStyle=V335?'rgba(60,75,85,.25)':'rgba(18,22,30,.5)'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2); },128,128);
     AS.wrapS=AS.wrapT=THREE.RepeatWrapping; AS.repeat.set(40,40);
     const ag=new THREE.Mesh(new THREE.BoxGeometry(160,0.03,160),new THREE.MeshLambertMaterial({map:AS})); ag.position.set(0,0.015,0); ag.receiveShadow=true; scene.add(ag);
     /* 도로 건너편(남쪽) 인도 + 연석 — 도로(14.5)와 건너편 건물 앞(16.5) 사이 */
     const pt2=pt.clone(); pt2.needsUpdate=true; pt2.repeat.set(40,1.2);
     const fsw=new THREE.Mesh(new THREE.BoxGeometry(160,0.06,2.1),new THREE.MeshLambertMaterial({map:pt2})); fsw.position.set(0,0.03,17.2); fsw.receiveShadow=true; scene.add(fsw);
-    const fcb=box(160,0.16,0.2,'#8a8f98',0,0.08,16.1); fcb.castShadow=false;
+    const fcb=box(160,0.16,0.2,V335?'#d8d2c4':'#8a8f98',0,0.08,16.1); fcb.castShadow=false;
     /* 입구 앞 횡단보도 */
     for(let i=0;i<7;i++) box(0.52,0.012,3.6,'#e6ebf2',-3.6+i*1.2,0.047,14.0).castShadow=false;
     /* 먼 쪽 도심 블록 2열 — 화면 하단(남쪽)을 도심으로 채운다 */
-    const ct=canvasTex((g,w,h)=>{ g.fillStyle='#4a5160'; g.fillRect(0,0,w,h); g.fillStyle='#222834'; for(let y=0;y<4;y++) for(let x=0;x<4;x++){ g.fillRect(x*32+7,y*32+9,18,14); } g.fillStyle='rgba(255,255,255,.05)'; g.fillRect(0,0,w,3); },128,128);
+    const ct=canvasTex((g,w,h)=>{ g.fillStyle=V335?'#e9dcc4':'#4a5160'; g.fillRect(0,0,w,h); g.fillStyle=V335?'#9fcfc2':'#222834'; for(let y=0;y<4;y++) for(let x=0;x<4;x++){ g.fillRect(x*32+7,y*32+9,18,14); } g.fillStyle='rgba(255,255,255,.05)'; g.fillRect(0,0,w,3); },128,128);
     ct.wrapS=ct.wrapT=THREE.RepeatWrapping;
     [[-30,26.5,12,7,10,'#59616f'],[-16,27.5,11,9,10,'#4e5664'],[0,26.5,13,6,9,'#636b78'],[15,27.5,12,10,10,'#525a68'],[30,26.5,12,7,9,'#5b6371'],
      [-33,36.5,14,9,11,'#454d5c'],[-17,37.5,13,11,11,'#4d5563'],[1,36.5,14,8,12,'#565e6c'],[18,37.5,13,10,10,'#48505e'],[34,36.5,13,9,10,'#59616f']].forEach(([x,z,w,ht,d,c])=>{ const t=ct.clone(); t.needsUpdate=true; t.repeat.set(Math.max(1,Math.round(w/6)),Math.max(1,Math.round(ht/6)));
-      const side=new THREE.MeshLambertMaterial({map:t}); const top=mat('#343b47'); const b=new THREE.Mesh(new THREE.BoxGeometry(w,ht,d),[side,side,top,top,side,side]); b.position.set(x,ht/2,z); b.castShadow=true; b.receiveShadow=true; scene.add(b); });
+      const side=new THREE.MeshLambertMaterial({map:t}); const top=mat(V335?'#c9b99c':'#343b47'); const b=new THREE.Mesh(new THREE.BoxGeometry(w,ht,d),[side,side,top,top,side,side]); b.position.set(x,ht/2,z); b.castShadow=true; b.receiveShadow=true; scene.add(b); });
   } }
 // checker floor tiles
 function tileTex(a,b,line,n){ const t=canvasTex((g,w,h)=>{ const s=w/n; for(let i=0;i<n;i++) for(let j=0;j<n;j++){ g.fillStyle=(i+j)%2?b:a; g.fillRect(i*s,j*s,s,s); } g.strokeStyle=line; g.lineWidth=2; for(let k=0;k<=n;k++){ g.beginPath(); g.moveTo(k*s,0); g.lineTo(k*s,h); g.stroke(); g.beginPath(); g.moveTo(0,k*s); g.lineTo(w,k*s); g.stroke(); } },128,128); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }

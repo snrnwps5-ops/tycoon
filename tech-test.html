@@ -1224,7 +1224,7 @@ const TS=[
 THM.ground=TS.ground; if(STG===0) THM.wood=['#c98a52','#b97a45','#d49860','#c08048'];
 /* v3.35 새 아트 방향(GPT 컨셉 1안: 크림 바탕·민트 메인·오렌지 포인트, 둥근 장난감 가구). 1지점(대구)부터 시범. 끄기: localStorage v335off='1' */
 var V335=(STG===0)&&(function(){ try{ return window.V335!==false&&localStorage.getItem('v335off')!=='1'; }catch(e){ return true; } })();
-if(V335){ TS.wall=['#fff7ea','#f7ecd8','#9fdcc8']; TS.cap='#5cc6a6'; TS.signBg='#2f7f6c'; }
+if(V335){ TS.wall=['#fff7ea','#f7ecd8','#9fdcc8']; TS.cap='#5cc6a6'; TS.signBg='#2f7f6c'; TS.ground='#8a9aa3'; THM.ground=TS.ground; }   /* GPT 13차: 바깥은 저채도 청회색 배경, 매장은 주인공 */
 
 /* ===== v2.30: 멀티 지점 프랜차이즈 — 매장 간 자유 이동 및 지점별 독립 스냅샷 보존 ===== */
 function switchBranch(targetStage){
