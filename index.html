@@ -4896,6 +4896,7 @@ function depositBox(s){ const c=CARRY; if(!c) return;
   if(over>0) S.inv[s.t]=(S.inv[s.t]||0)+over;
   const _hb=(c.t===v278HotT())?BOXBONUS+3:BOXBONUS;   /* v2.78: 오늘 인기 품목은 직접 진열 +$8 */
   money+=_hb; S.stats.earn=(S.stats.earn||0)+_hb;
+  try{ const L=s.sm.slice(-3); L.forEach((m,i)=>{ if(V336J.some(q=>q.m===m)) return; V336J.push({m,y0:m.position.y,t:-0.04*i}); }); }catch(e){}   /* v3.36 GPT 28차 #7: 진열 순간 상품 2~3개가 0.12m 톡 튀어 착지(0.25초, 0.04초 간격) */
   try{ sparkle(s.x,1.35,s.z,'#ffd23f'); }catch(e){}
   try{ fly(makeItem(s.t),new THREE.Vector3(player.pos.x,1.0,player.pos.z),()=>new THREE.Vector3(s.x,1.1,s.z),0.22); }catch(e){}
   floatText(new THREE.Vector3(s.x,2.2,s.z),(c.t===v278HotT()?'🔥 인기 진열 +$':'직접 진열 +$')+_hb,'say');
@@ -5925,6 +5926,7 @@ function juiceTick(dt){
   try{ v324Tray(dt); }catch(e){}
   try{ if(V331.list.length) v331Tick(dt); }catch(e){}
   try{ if(V336V.length||V336C.act.length) v336Tick(dt); }catch(e){}
+  try{ for(let i=V336J.length-1;i>=0;i--){ const q=V336J[i]; q.t+=dt; if(q.t<0) continue; const k=Math.min(1,q.t/0.25); q.m.position.y=q.y0+0.12*Math.sin(Math.PI*k); if(k>=1){ q.m.position.y=q.y0; V336J.splice(i,1); } } }catch(e){}
   v336Hl(dt);
   try{ for(let i=V336P.length-1;i>=0;i--){ const q=V336P[i]; q.t+=dt; const k=Math.min(1,q.t/0.18); q.g.scale.setScalar(q.b*(1+0.12*Math.sin(Math.PI*k))); if(k>=1){ q.g.scale.setScalar(q.b); V336P.splice(i,1); } } }catch(e){}
   try{ if(window.__LINE) window.__LINE.forEach(ch=>animChar(ch,0,dt,false)); if(window.__KLINE) window.__KLINE.forEach(k=>k.mx.update(dt)); }catch(e){}
@@ -6057,7 +6059,7 @@ function v335Sweep(){ if(!V335) return; const bb=new THREE.Box3(), sz=new THREE.
     const big=Math.max(sz.x,sz.z)>0.7; const key=m.uuid+(big?'b':'s'); let nm=done.get(key); if(!nm){ nm=m.clone(); nm.color.set(big?C335.mnD:'#dfe6ea'); done.set(key,nm); } o.material=nm; n++; });
   window.__V335N=n; }
 setTimeout(v335Sweep,50); setTimeout(v335Sweep,4600);   /* 3초 뒤 붙는 매장 디테일(V289)까지 한 번 더 */
-var V336P=[], V336S={t:[]};   /* v3.36: 전달 팝, 직원 ✓ */
+var V336P=[], V336S={t:[]}, V336J=[];   /* v3.36: 전달 팝, 직원 ✓ */
 var V336V=[], V336C={pool:[],act:[]};
 function v336Coins(x,y,z,n){ for(let k=0;k<n&&V336C.act.length<12;k++){ const m=V336C.pool.pop()||new THREE.Mesh(gget('v336coin',()=>new THREE.CylinderGeometry(0.075,0.075,0.022,12)),mat('#ffd23f')); m.position.set(x,y,z); m.rotation.set(Math.PI/2*Math.random(),0,0); m.scale.setScalar(1); scene.add(m); const a=Math.random()*Math.PI*2; V336C.act.push({m,t:0,L:0.25+Math.random()*0.1,v:new THREE.Vector3(Math.cos(a)*1.3,1.9+Math.random()*0.6,Math.sin(a)*1.3)}); } }
 /* v3.36 GPT 17차 #6: 손님이 원하는 상품이 처음 보일 때, 그 상품 선반 바닥에 1.5초 오렌지 테두리(화면에 한 곳만) */
