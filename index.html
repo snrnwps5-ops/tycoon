@@ -6113,8 +6113,8 @@ function v331Tick(dt){ const k=performance.now()/1000;
     const R=c.r.R||{}, sw=Math.sin(c.ph), leg=0.44*mv*(R.st||1), arm=0.21*mv;   /* GPT 9차: 다리 ±25°, 팔 ±15° 반대 위상 */
     B[3].rotation.x=sw*leg; B[4].rotation.x=-sw*leg; B[3].rotation.z=R.lw||0; B[4].rotation.z=-(R.lw||0);
     const armF=carry?0.95:0; B[5].rotation.x=armF+(carry?sw*0.05*mv:-sw*arm); B[6].rotation.x=armF+(carry?-sw*0.05*mv:sw*arm); const _as=R.as||0.11,_ac=R.ac||0.30; B[5].rotation.z=carry?_ac:_as; B[6].rotation.z=carry?-_ac:-_as;   /* GPT 9-2: 팔을 몸에서 약 0.06m 벌림, 쟁반 땐 팔꿈치 이격 */
-    B[1].position.y=-0.2+Math.abs(sw)*0.012*mv+(1-mv)*Math.sin(k*1.7+c.ph)*0.003; B[1].rotation.x=-0.07*mv; B[1].rotation.z=sw*(R.sw||0.025)*mv;   /* 상체 4° 앞으로, 통통 ±0.02m(키 1.78 기준) */
-    B[2].rotation.x=(window.V331HP!=null?window.V331HP:0.28)+Math.sin(c.ph*2)*0.035*mv+(1-mv)*Math.sin(k*1.3)*0.015; B[2].rotation.z=Math.sin(c.ph)*0.04*mv+Math.sin(k*0.9)*0.02*(1-mv);   /* 머리 12° 카메라 쪽 */
+    c.ip=c.ip||(2.5+Math.random()*1.5); const _iw=k*Math.PI*2/c.ip+c.ph; B[1].position.y=-0.2+Math.abs(sw)*0.012*mv+(1-mv)*Math.sin(_iw)*0.006;   /* v3.36 GPT 17차 #7: 숨쉬기 ±0.012m(모델 0.006), 사람마다 2.5~4초·위상 분산 */ B[1].rotation.x=-0.07*mv; B[1].rotation.z=sw*(R.sw||0.025)*mv;   /* 상체 4° 앞으로, 통통 ±0.02m(키 1.78 기준) */
+    B[2].rotation.x=(window.V331HP!=null?window.V331HP:0.28)+Math.sin(c.ph*2)*0.035*mv+(1-mv)*Math.sin(k*1.3)*0.015; B[2].rotation.z=Math.sin(c.ph)*0.04*mv+Math.sin(k*0.9)*0.02*(1-mv); B[2].rotation.y=(1-mv)*Math.sin(_iw*0.5+1.3)*0.052;   /* 서 있을 때 고개 ±3° 둘러보기, 걸을 땐 0 */   /* 머리 12° 카메라 쪽 */
     ch.inner.traverse(o=>{ if(o.isMesh&&o.visible) o.visible=false; }); } }
 /* 돈 회수: 연속으로 챙길수록 음이 반음씩 올라간다(최대 12단) */
 function juiceCash(){ if(!sfxOn()||!AC){ return; } const c=JUICE.chain++, n=Math.min(6,c); JUICE.chainT=0.5; const f=880*Math.pow(2,n/12), v=c>6?Math.max(0.35,1-(c-6)*0.08):1; tone(f,0.07,0.09*v,'triangle'); tone(f*1.5,0.06,0.05*v,'sine',0.04);   /* v3.23: GPT 6차 — 6단에서 음 고정, 이후 음량 감소 */ }
