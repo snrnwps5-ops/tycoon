@@ -6029,13 +6029,13 @@ function v331Rig(g,H){
   for(let i=0;i<n;i++){ const x=P.getX(i), y=P.getY(i); const w=[0,1,0,0,0,0,0];
     const head=sm(0.11,0.17,y); w[2]=head; w[1]-=head;
     const leg=sm(-0.17,-0.25,y); if(leg>0){ const k=x>=0?3:4; w[k]=leg*w[1]; w[1]*=1-leg; }
-    const arm=sm(0.095,0.125,Math.abs(x))*sm(-0.24,-0.18,y)*(1-sm(0.10,0.15,y)); if(arm>0){ const k=x>=0?5:6; const a=arm*w[1]; w[k]+=a; w[1]-=a; }
+    const arm=sm(0.100,0.114,Math.abs(x))*sm(-0.24,-0.19,y)*(1-sm(0.10,0.13,y));   /* GPT 9차: 어깨 혼합 구간 좁게 */ if(arm>0){ const k=x>=0?5:6; const a=arm*w[1]; w[k]+=a; w[1]-=a; }
     const idx=w.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]).slice(0,4); const sum=idx.reduce((a,b)=>a+b[0],0)||1;
     for(let k=0;k<4;k++){ SI[i*4+k]=idx[k][1]; SW[i*4+k]=idx[k][0]/sum; } }
   geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4)); geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(SW,4));
   const B=[]; const mk=(x,y,z,par)=>{ const b=new THREE.Bone(); b.position.set(x,y,z); if(par!=null) B[par].add(b); B.push(b); return b; };
   mk(0,0,0,null); mk(0,-0.2,0,0); mk(0,0.35,0,1); mk(0.05,-0.02,0,1); mk(-0.05,-0.02,0,1); mk(0.115,0.31,0,1); mk(-0.115,0.31,0,1);
-  const sk=new THREE.Skeleton(B); const mat=new THREE.MeshPhongMaterial({map:src.material.map,skinning:true,shininess:6,specular:0x111111});
+  const sk=new THREE.Skeleton(B); const mp=src.material.map; try{ mp.encoding=THREE.sRGBEncoding; mp.anisotropy=4; }catch(_){} const mat=new THREE.MeshPhongMaterial({map:mp,skinning:true,shininess:5,specular:0x080808,emissive:0xffffff,emissiveMap:mp,emissiveIntensity:window.V331EM!=null?window.V331EM:0.10});   /* GPT 9차: 얼굴이 칙칙하지 않게 텍스처 자체광 16% */
   const mesh=new THREE.SkinnedMesh(geo,mat); mesh.add(B[0]); mesh.bind(sk); mesh.castShadow=true; mesh.frustumCulled=false;
   const wrap=new THREE.Group(); wrap.add(mesh); mesh.scale.setScalar(H); mesh.position.y=0.5*H; return {wrap,mesh,B}; }
 function v331Attach(ch,key,owner){ if(ch._c3) return; ch._c3={pending:1};
@@ -6043,12 +6043,13 @@ function v331Attach(ch,key,owner){ if(ch._c3) return; ch._c3={pending:1};
 function v331Tick(dt){ const k=performance.now()/1000;
   for(let i=V331.list.length-1;i>=0;i--){ const ch=V331.list[i], c=ch._c3; if(!ch.g.parent){ V331.list.splice(i,1); continue; }
     const B=c.r.B, p=ch.g.position, sp=Math.hypot(p.x-c.lp.x,p.z-c.lp.z)/Math.max(0.001,dt); c.lp.copy(p); c.sp=(c.sp||0)+(Math.min(8,sp)-(c.sp||0))*Math.min(1,dt*10);
-    const mv=c.sp>0.4, carry=!!(c.owner&&c.owner.stack&&c.owner.stack.length); c.ph+=dt*(mv?Math.min(13,5+c.sp*1.6):0);
-    const sw=mv?Math.sin(c.ph)*Math.min(0.7,0.25+c.sp*0.09):0;
-    B[3].rotation.x=sw; B[4].rotation.x=-sw;
-    const armF=carry?1.2:0; B[5].rotation.x=armF+(carry?0:-sw*0.8); B[6].rotation.x=armF+(carry?0:sw*0.8); B[5].rotation.z=carry?0.25:0.06; B[6].rotation.z=carry?-0.25:-0.06;
-    B[1].position.y=-0.2+(mv?Math.abs(Math.sin(c.ph))*0.025:Math.sin(k*1.7+c.ph)*0.004); B[1].rotation.z=mv?Math.sin(c.ph)*0.04:0;
-    B[2].rotation.x=mv?Math.sin(c.ph*2)*0.04:Math.sin(k*1.3)*0.02; B[2].rotation.z=Math.sin(k*0.9+c.ph)*0.03;
+    const carry=!!(c.owner&&c.owner.stack&&c.owner.stack.length), mvT=c.sp>0.4?Math.min(1,c.sp/3):0; c.mv=(c.mv||0)+(mvT-(c.mv||0))*Math.min(1,dt/0.15);   /* 정지·출발 0.15초 감쇠 */
+    const mv=c.mv; c.ph+=dt*Math.PI*2/Math.max(0.42,1.05-c.sp*0.06);   /* 한 걸음 약 0.5초(속도에 따라) */
+    const sw=Math.sin(c.ph), leg=0.44*mv, arm=0.21*mv;   /* GPT 9차: 다리 ±25°, 팔 ±15° 반대 위상 */
+    B[3].rotation.x=sw*leg; B[4].rotation.x=-sw*leg;
+    const armF=carry?0.95:0; B[5].rotation.x=armF+(carry?sw*0.05*mv:-sw*arm); B[6].rotation.x=armF+(carry?-sw*0.05*mv:sw*arm); B[5].rotation.z=carry?0.30:0.11; B[6].rotation.z=carry?-0.30:-0.11;   /* GPT 9-2: 팔을 몸에서 약 0.06m 벌림, 쟁반 땐 팔꿈치 이격 */
+    B[1].position.y=-0.2+Math.abs(sw)*0.012*mv+(1-mv)*Math.sin(k*1.7+c.ph)*0.003; B[1].rotation.x=-0.07*mv; B[1].rotation.z=sw*0.025*mv;   /* 상체 4° 앞으로, 통통 ±0.02m(키 1.78 기준) */
+    B[2].rotation.x=(window.V331HP!=null?window.V331HP:0.28)+Math.sin(c.ph*2)*0.035*mv+(1-mv)*Math.sin(k*1.3)*0.015; B[2].rotation.z=Math.sin(c.ph)*0.04*mv+Math.sin(k*0.9)*0.02*(1-mv);   /* 머리 12° 카메라 쪽 */
     ch.inner.traverse(o=>{ if(o.isMesh&&o.visible) o.visible=false; }); } }
 /* 돈 회수: 연속으로 챙길수록 음이 반음씩 올라간다(최대 12단) */
 function juiceCash(){ if(!sfxOn()||!AC){ return; } const c=JUICE.chain++, n=Math.min(6,c); JUICE.chainT=0.5; const f=880*Math.pow(2,n/12), v=c>6?Math.max(0.35,1-(c-6)*0.08):1; tone(f,0.07,0.09*v,'triangle'); tone(f*1.5,0.06,0.05*v,'sine',0.04);   /* v3.23: GPT 6차 — 6단에서 음 고정, 이후 음량 감소 */ }
