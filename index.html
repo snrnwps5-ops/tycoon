@@ -5626,7 +5626,7 @@ function lbFlush(){ if(!LBV.length) return; lbDeclutter();
   let BOT=_H-LBBOT; const TOP=Math.max(176,_H*0.24);   /* 상단 dayBar 아래부터 */
   /* v2.82: 토스트가 하단에 떠 있으면 그 위까지만 내려간다(말풍선이 토스트에 가리지 않게) */
   try{ const ts=document.getElementById('toast'); if(ts){ const cs=getComputedStyle(ts); const r=ts.getBoundingClientRect();
-    if(cs.display!=='none'&&+cs.opacity>0.3&&r.height>6&&r.width>6) BOT=Math.min(BOT,r.top-4); } }catch(e){}
+    if(cs.display!=='none'&&+cs.opacity>0.3&&r.height>6&&r.width>6&&r.top>_H*0.5) BOT=Math.min(BOT,r.top-4); } }catch(e){}   /* v3.36: 토스트가 위쪽에 뜨는 화면에서는 바닥선을 끌어올리지 않는다(말풍선이 dayBar 밑으로 몰리던 원인) */
   const D=L.slice().sort((a,b)=>b._d-a._d); for(let i=0;i<D.length;i++) sCss(D[i],'z-index',String(i+1));   /* v2.83: 같은 값은 쓰지 않는다 */
   const PL=[];
   for(let i=0;i<L.length;i++){ const el=L[i]; const w=el._w||120, h=el._h||NH;
@@ -5675,6 +5675,7 @@ function lbFlush(){ if(!LBV.length) return; lbDeclutter();
     { const ov=(x)=>PL.some(b=>Math.abs(x-b.sx)<(w+b.w)/2-2&&bot>b.top+2&&(bot-h)<b.bot-2);
       if(ov(el._sx)){ let best=null; for(let st=1;st<=6&&best==null;st++){ for(const sg of [1,-1]){ const x=el._sx+sg*st*(w/2+3); if(x<w/2+2||x>_W-w/2-2) continue; if(!ov(x)){ best=x; break; } } } if(best!=null) el._sx=best; } }
     /* v2.83: top(레이아웃) 대신 transform(합성)만 움직인다 — 말풍선 5~9개가 매 프레임 레이아웃을 흔들지 않게 */
+    if(bot-h<TOP+80){ const rh=el.offsetHeight||h; if(bot-rh<TOP){ bot=Math.min(BOT,TOP+rh); top=bot-rh; } }   /* v3.36 GPT 18차 ②: 실제 높이가 캐시(_h)보다 크면 상단 띠(dayBar) 밑으로 파고들던 것 */
     el.style.transform='translate('+Math.round(el._sx-w/2)+'px,'+Math.round(bot)+'px) translateY(-100%)';
     el.classList.toggle('lift', bot<el._sy-1);
     PL.push({sx:el._sx,top:top,bot:bot,w:w,h:h});
