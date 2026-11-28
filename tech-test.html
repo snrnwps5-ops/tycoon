@@ -1222,6 +1222,9 @@ const TS=[
   {name:'뉴욕 메가 아울렛',sign:'MEGA TECH OUTLET',signBg:'#003b64',signFg:'#ffffff',signLine:'#ffc220',ground:'#1b2233',floor:['#ece8e2','#e3ded6','#c2bbb0'],wall:['#fbfaf7','#efece6','#bdb5a8'],cap:'#003b64',table:'table_medium_long',acc:'#ffc220',promo:['#003b64','#ffc220'],out:'city'},
   {name:'메가 테크 글로벌 본사',sign:'MEGA GLOBAL LOGISTICS',signBg:'#0b1626',signFg:'#ffffff',signLine:'#2f6fd8',ground:'#86c46e',floor:['#f1efea','#e8e5df','#c8c3ba'],wall:['#ffffff','#f3f3f1','#c9c9c4'],cap:'#0b1626',table:'table_medium_long',acc:'#2f6fd8',promo:['#0b1626','#2f6fd8'],out:'campus'}][STG];
 THM.ground=TS.ground; if(STG===0) THM.wood=['#c98a52','#b97a45','#d49860','#c08048'];
+/* v3.35 새 아트 방향(GPT 컨셉 1안: 크림 바탕·민트 메인·오렌지 포인트, 둥근 장난감 가구). 1지점(대구)부터 시범. 끄기: localStorage v335off='1' */
+var V335=(STG===0)&&(function(){ try{ return window.V335!==false&&localStorage.getItem('v335off')!=='1'; }catch(e){ return true; } })();
+if(V335){ TS.wall=['#fff7ea','#f7ecd8','#9fdcc8']; TS.cap='#5cc6a6'; }
 
 /* ===== v2.30: 멀티 지점 프랜차이즈 — 매장 간 자유 이동 및 지점별 독립 스냅샷 보존 ===== */
 function switchBranch(targetStage){
@@ -3343,10 +3346,10 @@ let INBLAB=null, inbLabKey='';
 function inbLabel(sub){ const k=String(sub||''); if(k===inbLabKey&&INBLAB) return; inbLabKey=k;
   const lt=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h);
     const R=(x,y,ww,hh,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+ww,y,x+ww,y+hh,r); g.arcTo(x+ww,y+hh,x,y+hh,r); g.arcTo(x,y+hh,x,y,r); g.arcTo(x,y,x+ww,y,r); g.closePath(); };
-    g.fillStyle='rgba(17,24,39,.86)'; R(3,4,w-6,h-8,18); g.fill(); g.strokeStyle='#ffb020'; g.lineWidth=5; R(3,4,w-6,h-8,18); g.stroke();
+    g.fillStyle=V335?'rgba(255,246,230,.94)':'rgba(17,24,39,.86)'; R(3,4,w-6,h-8,18); g.fill(); g.strokeStyle=V335?'#4fb89a':'#ffb020'; g.lineWidth=5; R(3,4,w-6,h-8,18); g.stroke();
     g.textAlign='center'; g.textBaseline='middle';
-    g.fillStyle='#ffd23f'; g.font='bold 46px "Pretendard",sans-serif'; g.fillText('입고 구역',w/2,h*0.31);
-    g.fillStyle='#ffffff'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.fillText(k||'박스 → 선반',w/2,h*0.70); },384,150);
+    g.fillStyle=V335?'#ff7a1a':'#ffd23f'; g.font='bold 46px "Pretendard",sans-serif'; g.fillText('입고 구역',w/2,h*0.31);
+    g.fillStyle=V335?'#2f6f60':'#ffffff'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.fillText(k||'박스 → 선반',w/2,h*0.70); },384,150);
   if(!INBLAB){ INBLAB=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.74),   /* v3.13: 바닥 '입고 구역' 표지 1.3배 — 폰에서 글자가 안 읽히던 것 */ new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));
     INBLAB.rotation.x=-Math.PI/2; INBLAB.position.set(DOCK.x,FLOOR_Y.dock+0.002,DOCK.z+0.50); INBLAB.renderOrder=3; scene.add(INBLAB); }
   else { INBLAB.material.map=lt; INBLAB.material.needsUpdate=true; } }
@@ -4528,6 +4531,10 @@ function v327SprTick(dt){ const ox=CAM_OFF.x, oz=CAM_OFF.z, L=Math.hypot(ox,oz)|
    모델은 뼈가 없어서 GPT 그림의 신체 비율(머리 y>0.15, 다리 y<-0.22, 팔 |x|>0.10)로 정점마다 뼈 가중치를 계산해 SkinnedMesh로 만든다.
    뼈 7개(몸통·머리·다리2·팔2 + 루트). 걷기(다리·팔 엇갈려 흔들기·몸 통통), 서 있기(숨쉬기), 받쳐 들기(두 팔 앞으로)를 코드로 움직인다.
    켜기: localStorage 'v331on'='1' 또는 window.V331ON=true (기본 꺼짐 — 폰 확인 뒤 켠다). */
+/* v3.35: 남은 짙은 남색 가구 재질을 새 팔레트로(재질 캐시 단위 — 같은 색을 쓰는 정적 소품 전체) */
+function v335Remap(){ if(!V335) return; const M={'#1d2433':'#3fa58c','#2a3144':'#5cc0a2','#fafbfd':'#fff6e8','#f4f5f7':'#fff3df'};
+  try{ Object.keys(M).forEach(k=>{ if(MC[k]) MC[k].color.set(M[k]); Object.keys(MQ).forEach(q=>{ if(q.split('|')[0]===k) MQ[q].color.set(M[k]); }); }); }catch(e){} }
+setTimeout(v335Remap,0);
 var V331={cache:{},list:[]};
 function v331On(){ if(window.V331ON===false) return false; if(window.V331ON===true) return true; try{ const q=(location.search.match(/[?&]ai3d=([01])/)||[])[1]; if(q==='1') localStorage.removeItem('v331on'); if(q==='0') localStorage.setItem('v331on','0'); return localStorage.getItem('v331on')!=='0'; }catch(_){ return true; } }
 function v331Load(key){ V331.pr=V331.pr||{}; if(V331.pr[key]) return V331.pr[key]; return V331.pr[key]=new Promise((res,rej)=>{ if(V331.cache[key]) return res(V331.cache[key]); const go=()=>{ try{ const bin=Uint8Array.from(atob(window.CHR3D[key]),c=>c.charCodeAt(0)).buffer; new THREE.GLTFLoader().parse(bin,'',g=>{ V331.cache[key]=g; res(g); },rej); }catch(e){ rej(e); } };
