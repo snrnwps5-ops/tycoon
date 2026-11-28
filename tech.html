@@ -16705,8 +16705,8 @@ var V289=(function(){
           gg.fillStyle=_v335?_C.ptL:'#7be0ff'; gg.fillRect(0,0,w,8); gg.fillStyle='#fffdf6'; gg.font='bold 44px "Pretendard",sans-serif'; gg.textAlign='center'; gg.textBaseline='middle';
           gg.fillText(nm.toUpperCase()+' ZONE',w/2,h/2+4); },256,64);
         var pm=new THREE.Mesh(new THREE.PlaneGeometry(1.18,0.28),new THREE.MeshBasicMaterial({map:t}));
-        pm.position.set(q[1],2.16,-10.36); g.add(pm);
-        box(1.26,0.34,0.05,_v335?_C.ink:'#0c1622',q[1],2.16,-10.40,g);
+        pm.position.set(q[1],2.16,-10.36); g.add(pm); if(_v335) pm.scale.setScalar(1.13);   /* v3.36 GPT 30차 #9: 구역 사인 13% 확대 */
+        const _bk=box(1.26,0.34,0.05,_v335?_C.ink:'#0c1622',q[1],2.16,-10.40,g); if(_v335) _bk.scale.set(1.13,1.13,1);
       });
       /* 4) 입구 캐노피 + 조명 스트립 + 바닥 빛 웅덩이 */
       box(3.6,0.14,1.15,ink,0,2.60,8.12,g).material=matQ(ink,0.45,0.10);
