@@ -2906,7 +2906,7 @@ const FLM=(STG===0)?floorPlane(18.4,18.4,V335?herringTex(['#dcb488','#d6ad80','#
   :floorPlane(18.4,18.4,(STG>=2?marbleTex(TS.floor[0],TS.floor[1],TS.floor[2]):terrazzoTex(TS.floor[0],TS.floor[1],TS.floor[2])),STG>=2?[4.5,4.8]:[9,9.5],0,-1.5);
 if(V335){ try{ FLM.material.color.set(STG===0?'#fbefdc':(window.__V336FL!==false?['','#cbd9df','#d6cfe2','#c7d5d0','#e4cba6','#cfd1d8'][STG]:'#d3c9ba'));   /* GPT 15차: 바닥 -5%로 가구와 분리 */ FLM.material.roughness=0.8; }catch(e){} }   /* v3.35: 컨셉 바닥 RGB(241,207,162)에 맞춰 조금 밝고 덜 진하게, 판재는 더 잘게 */
 if(V335) try{ /* v3.35: GPT 13차 '가운데 바닥이 비어 보임' — 동선을 막지 않는 둥근 민트 러그(바닥 장식만, 충돌 없음) */
-  const rt=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle=C335.mnL; g.beginPath(); g.arc(w/2,h/2,w/2-4,0,7); g.fill(); g.strokeStyle=C335.mnM; g.lineWidth=14; g.beginPath(); g.arc(w/2,h/2,w/2-14,0,7); g.stroke();
+  const rt=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle=C335.mnL; g.beginPath(); g.arc(w/2,h/2,w/2-4,0,7); g.fill(); g.strokeStyle=STG===5?'#e6bc72':C335.mnM; g.lineWidth=14; g.beginPath(); g.arc(w/2,h/2,w/2-14,0,7); g.stroke();   /* GPT 45차: 본사 중앙 장식에 금색 테 */
     g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=5; g.setLineDash([16,12]); g.beginPath(); g.arc(w/2,h/2,w/2-34,0,7); g.stroke(); g.setLineDash([]);
     g.fillStyle='#fff7ea'; g.beginPath(); g.arc(w/2,h/2,w*0.27,0,7); g.fill(); g.fillStyle=C335.pt; g.font='900 46px "Pretendard",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('MEGA',w/2,h/2-16); g.fillStyle=C335.ink; g.font='bold 30px "Pretendard",sans-serif'; g.fillText('TECH',w/2,h/2+24); },256,256);
   const rg=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({color:'#dcefe6',map:rt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); rg.rotation.x=-Math.PI/2; rg.position.set(2.9,0.102,-2.6); rg.receiveShadow=true; rg.renderOrder=1; scene.add(rg); window.__V335RUG=rg; }catch(e){}
@@ -3055,7 +3055,7 @@ try{ const T2=(draw,w,h)=>canvasTex(draw,w,h), pl=(tex,w,h,x,y,z,ry)=>{ const m=
     const nn=(c,t)=>T2((g,w,h)=>{ g.fillStyle='#0b0f1f'; g.fillRect(0,0,w,h); g.shadowColor=c; g.shadowBlur=24; g.strokeStyle=c; g.lineWidth=8; g.strokeRect(14,14,w-28,h-28); g.fillStyle=c; g.font='900 56px "Pretendard",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,w/2,h/2); },256,200);
     [[-3.5,nn('#ff4fd8','OPEN')],[3.5,nn('#4fe3ff','24/7')]].forEach(([x,t])=>{ box(1.5,1.2,0.12,'#1d2433',x,1.4,7.7); pl(t,1.4,1.1,x,1.4,7.77); }); }
   if(STG===5){ /* 본사: 금빛 아치 + 토피어리 */
-    const ar=new THREE.Mesh(new THREE.TorusGeometry(2.25,0.14,10,40,Math.PI),mat('#e0a82e')); ar.position.set(0,2.4,8.1); scene.add(ar);
+    const ar=new THREE.Mesh(new THREE.TorusGeometry(2.25,0.14,10,40,Math.PI),mat(V335?'#e6bc72':'#e0a82e'));   /* GPT 45차: 본사 금색 포인트 #E6BC72 */ ar.position.set(0,2.4,8.1); scene.add(ar);
     for(let i=0;i<=12;i++){ const a=i/12*Math.PI; bulb(Math.cos(a)*2.25,2.4+Math.sin(a)*2.25,8.26,'#fff4c8'); }
     [[-3.0,8.8],[3.0,8.8]].forEach(([x,z])=>{ box(0.6,0.5,0.6,'#f4efe6',x,0.25,z); leaf(x,1.0,z,0.45,'#3f9446'); leaf(x,1.75,z,0.32,'#56b85a'); leaf(x,2.3,z,0.2,'#6cc767'); try{ ob(x-0.32,x+0.32,z-0.32,z+0.32); }catch(e){} }); }
 }catch(e){ console.warn('v310 entrance',e); }
