@@ -2704,6 +2704,8 @@ function animChar(ch,speed,dt,carry){ if(ch.eyeL){ ch.blinkT-=dt; if(ch.blinkT<=
   let y=0; if(ch.jump>0){ ch.jump=Math.max(0,ch.jump-dt*2.2); y=Math.sin((1-ch.jump)*Math.PI)*0.4; }
   ch.bT=(ch.bT||0)+dt;
   const _bob=mv?Math.abs(Math.sin(ch.bT*(run?7.2:5.4)))*(run?0.070:0.042)*Math.min(1,Math.max(0.35,speed/3)):Math.sin(ch.bT*1.45)*0.011;
+  /* v3.36 루틴(GPT 52-1차 ①): 손님 감정 리액션 — 이탈 시 고개 숙임(12°·0.4초 동안 기울고 유지). 성공 점프는 기존 ch.jump(0.4m)가 이미 있음 */
+  if(ch.sad){ ch.sadK=Math.min(1,(ch.sadK||0)+dt/0.4); ch.inner.rotation.x=0.21*ch.sadK; } else if(ch.sadK){ ch.sadK=0; ch.inner.rotation.x=0; }   /* 재사용되는 캐릭터면 원래 자세로 */
   ch.inner.position.y=y+_bob;
   ch.inner.rotation.z=Math.sin(ch.bT*(mv?3.1:1.1))*(mv?0.026:0.010);
   if(ch.hairSw&&ch.hairSw.length){ for(let i=0;i<ch.hairSw.length;i++){ const g=ch.hairSw[i];
@@ -3943,7 +3945,7 @@ try{ const st=document.createElement('style'); st.textContent='.v322b{display:no
   'body.v318 .lb.mini.v322h::after{content:"";position:absolute;right:-8px;top:-8px;width:22px;height:22px;background:url(gi.png?v=336) 0 100%/400% 3600% no-repeat}'+'.lb.v336pp{animation:v336pp .15s ease-out 1}@keyframes v336pp{50%{scale:1.15}}'+   /* v3.36 GPT 24차 #3: 25% 이하 진입 때 한 번만 0.15초 확대, 계속 흔들기 금지 */
   '@keyframes v322sh{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(12deg) scale(1.15)}}'; document.head.appendChild(st); }catch(e){}
 function setLabel(c){ if(c.face==null) c.face=c.influ?7:c.vip?6:(c.type==='esc'||c.tough)?5:c.type==='tour'?3:c.type==='corp'?4:c.type==='fix'?8:(c.fr||(c.fr=1+Math.floor(Math.random()*3)))-1; const txt=(c.gold?'💎 ':'')+((c.want&&c.want===(typeof v278HotT==='function'?v278HotT():''))?'🔥 ':'')+(c.bulk?'🏢 ':'')+(c.reg!=null?(c.regVip?'💎👑 ':'👑 '):'')+(c.influ?'📸 ':c.vip?'👑 ':c.flight?'✈ ':'')+REQ[c.type](c); const sp=(c.spType&&!c.spDone)?SPCM(c):''; const full=sp?'<span class="spl">'+sp+'</span><span class="spq">'+txt+'</span>':txt; if(c._lt!==full){ c._lt=full; c.el.style.left='0px'; c.el.style.transform='translate(-50%,-100%)'; c.el.innerHTML=faceI(c.face,26,'fc')+full+'<i class="pt"><s></s></i>'+v322Badge(c); c.el.className='lb'+(c.type==='esc'?' need':c.type==='corp'?' tier3':c.type==='tour'?' tier2':c.tough?' need':c.type==='fix'?' tier3':c.type==='sw'?' tier2':'')+(sp?' sp-'+c.spType:''); c.el._w=c.el.offsetWidth||120; c.el._h=c.el.offsetHeight||42; } }
-function custLeave(c,ok,pay){ c.st='leave'; c.el.style.display='none'; if(c.softLeave||c.escFail) c.quiet=1; if(c.spot){ c.spot.occ=null; c.spot=null; }
+function custLeave(c,ok,pay){ try{ if(c.ch&&!c.softLeave&&!ok&&!c.quiet) c.ch.sad=1; }catch(e){} c.st='leave'; c.el.style.display='none'; if(c.softLeave||c.escFail) c.quiet=1; if(c.spot){ c.spot.occ=null; c.spot=null; }
   if(c.labSlot){ try{ c.labSlot.occ=null; }catch(e){} c.labSlot=null; }
   try{ RLAB.seats.concat(RLAB.queue).forEach(function(x){ if(x.occ===c) x.occ=null; }); }catch(e){}   /* v2.80: 어느 경로로 나가든 자리는 반드시 반납 */
   if(c.labJ){ const _lj=c.labJ; c.labJ=null; if(_lj.st==='wait'){ _lj.c=null; setTimeout(function(){ try{ rqDrop(_lj); }catch(e){} },0); } }
