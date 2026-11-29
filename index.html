@@ -15870,21 +15870,28 @@ var V287=(function(){
       var L=new THREE.PointLight(th.lit,(typeof V335!=='undefined'&&V335)?0.12:0.44,19);   /* v3.36: 상층 점광원이 바닥을 하얗게 날리던 주원인 → 새 아트에서 0.44→0.12 */ L.position.set(0,3.6,-0.4); G.add(L);
     }catch(e){}
   }
+  function v336Lum(h){ h=h.replace('#',''); var c=[0,2,4].map(function(i){ var v=parseInt(h.substr(i,2),16)/255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; }
+  function v336Ink(fg,bg){ try{ var k=0; while(k<12){ var a=v336Lum(fg)+0.05, b=v336Lum(bg)+0.05; if(Math.max(a,b)/Math.min(a,b)>=4.5) return fg; fg=v335Sh(fg,0.9); k++; } }catch(e){} return fg; }
   function floorSign(fl,th){
     try{
       var x=7.7, z=5.4, n=crew(fl).length, iv=invSum(fl);
-      box(0.12,1.55,0.12,'#b9a58a',x,0.78,z,G);
-      box(0.9,0.62,0.06,'#fffdf8',x,1.5,z,G);
+      /* v3.36 루틴(GPT 41차 #6): 층 표지 통일 — 지점 팔레트 크림 바탕·잉크 글자(대비 4.5:1 이상)·같은 크기/테두리 */
+      var _v6=(typeof V335!=='undefined'&&V335&&typeof C335!=='undefined');
+      var _bg=_v6?C335.wallA:'#fffdf7', _ink=_v6?v336Ink(C335.ink,_bg):th.ac, _sub=_v6?v336Ink(v335Sh(C335.ink,0.8),_bg):'#5a4230';
+      var _post=_v6?C335.mnD:'#b9a58a';
+      box(0.12,1.55,0.12,_post,x,0.78,z,G);
+      box(0.9,0.62,0.06,_v6?C335.mnM:'#fffdf8',x,1.5,z,G);
       var t=canvasTex(function(g,W,H){
-        g.fillStyle='#fffdf7'; g.fillRect(0,0,W,H);
-        g.strokeStyle=th.ac; g.lineWidth=8; g.strokeRect(4,4,W-8,H-8);
-        g.fillStyle=th.ac; g.font='bold 92px "Pretendard",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+        g.fillStyle=_bg; g.fillRect(0,0,W,H);
+        g.strokeStyle=_v6?C335.mnM:th.ac; g.lineWidth=_v6?12:8; g.strokeRect(_v6?6:4,_v6?6:4,W-(_v6?12:8),H-(_v6?12:8));
+        if(_v6){ g.fillStyle=th.ac; g.fillRect(24,H-30,W-48,8); }
+        g.fillStyle=_ink; g.font='bold 92px "Pretendard",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
         g.fillText((fl+1)+'F',W/2,H/2-16);
-        g.fillStyle='#5a4230'; g.font='bold 30px "Noto Sans KR",sans-serif';
+        g.fillStyle=_sub; g.font='bold 30px "Noto Sans KR",sans-serif';
         g.fillText(th.n+' · 직원 '+n+' · 투자 '+iv,W/2,H/2+46);
       },384,192);
       if(t) meshPlane(t,0.86,0.43,x,1.5,z+0.04);
-      box(0.4,0.06,0.4,'#b9a58a',x,0.03,z,G);
+      box(0.4,0.06,0.4,_post,x,0.03,z,G);
       ob2(x-0.5,x+0.5,z-0.3,z+0.3);
     }catch(e){}
   }
