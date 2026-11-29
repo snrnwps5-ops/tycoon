@@ -15858,7 +15858,7 @@ var V287=(function(){
         g.fillStyle=th.ac; g.font='bold 54px "Pretendard",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
         g.fillText((fl+1)+'F · '+th.n,W/2,by+bh/2+2);
       },512,512);
-      var m=new THREE.Mesh(new THREE.PlaneGeometry(7.6,7.6),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0.52,depthWrite:false}));
+      var m=new THREE.Mesh(new THREE.PlaneGeometry(7.6,7.6),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:(typeof V335!=='undefined'&&V335)?0.30:0.52,depthWrite:false}));   /* v3.36 GPT 38차: 층 러그 0.52→0.30(아래 바닥 무늬가 비치게) */
       m.rotation.x=-Math.PI/2; m.position.set(0,0.144,0.6); m.renderOrder=1; G.add(m);
       /* v2.89: 러그 테두리 — 층 테마 색이 바닥에서 또렷하게 읽힌다 */
       try{ var rim=new THREE.Mesh(new THREE.RingGeometry(3.70,3.82,48),new THREE.MeshBasicMaterial({color:th.ac,transparent:true,opacity:0.55,depthWrite:false}));
