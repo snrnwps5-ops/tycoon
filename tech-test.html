@@ -2006,7 +2006,7 @@ const DAYS=[
 [4,5,6].forEach(d=>{ if(!DAYS[d].types.includes('ret')) DAYS[d].types=DAYS[d].types.concat(['ret']); });
 /* v2.47: 난이도 상향 — 대구(튜토리얼)는 그대로, 부산부터 목표 ×1.25~1.6. 무과금은 재도전·투자가 필요하고, 부스터·VIP가 확실히 체감되게 */
 const HARDK=[1,2.8,2.6,2.1,2.2,1.85];  /* v2.54: 봇 실측(능숙한 무과금, 지점별 투자 가정)으로 매출/목표가 평균 1.0 근처가 되게 */
-function baseGoal(d){ return (dayCfg(d).goal0||dayCfg(d).goal)/HARDK[Math.min(5,STAGE_OF(Math.min(d,DAYS.length-1)))]; } DAYS.forEach((c,d)=>{ c.goal=Math.round(c.goal*HARDK[Math.min(5,STAGE_OF(d))]/10)*10; });
+function baseGoal(d){ return (dayCfg(d).goal0||dayCfg(d).goal)/HARDK[Math.min(5,STAGE_OF(Math.min(d,DAYS.length-1)))]; } DAYS.forEach((c,d)=>{ c.goal=Math.round(c.goal*HARDK[Math.min(5,STAGE_OF(d))]/10)*10; }); try{ DAYS[4].goal=Math.round(DAYS[4].goal*1.10/10)*10; }catch(e){}   /* v3.36 루틴(GPT 47차): 부산 첫날 DAY5 반복 측정 중앙값 2.09(GAP8)/1.72(GAP12)로 너무 쉬움 → +10%($1490→$1640). 첫날 보너스 난이도는 유지 */
 const dayCfg=d=>d<DAYS.length?DAYS[d]:lvSeasonCfg(d);   /* v2.34: 무한 영업 → 주간 시즌 */
 const EVT={influ:['📸 인플루언서 방문','완벽하게 응대하면 평점이 확 올라요 (실패하면 큰일!)'],sale:['🏷️ 할인 행사','가격 20% 할인, 대신 손님이 40% 더 와요'],rain:['🌧️ 비 오는 날','손님은 적지만 느긋하게 기다려줘요'],delay:['🚚 물류 지연','오늘은 일반 배송이 안 와요. 퀵 배송만 가능!'],review:['🕵️ 본사 암행 평가','최소 평점 +0.2, 대신 클리어 보너스 2배']};
 const RENT=[0,100,300,700,1200,1800];
