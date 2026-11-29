@@ -4176,8 +4176,8 @@ function lbFlush(){ if(!LBV.length) return; lbDeclutter();
       if(ov(el._sx)){ let best=null; for(let st=1;st<=6&&best==null;st++){ for(const sg of [1,-1]){ const x=el._sx+sg*st*(w/2+3); if(x<w/2+2||x>_W-w/2-2) continue; if(!ov(x)){ best=x; break; } } } if(best!=null) el._sx=best; } }
     /* v2.83: top(레이아웃) 대신 transform(합성)만 움직인다 — 말풍선 5~9개가 매 프레임 레이아웃을 흔들지 않게 */
     if(bot-h<TOP+80){ const rh=el.offsetHeight||h; if(bot-rh<TOP){ bot=Math.min(BOT,TOP+rh); top=bot-rh; } }   /* v3.36 GPT 18차 ②: 실제 높이가 캐시(_h)보다 크면 상단 띠(dayBar) 밑으로 파고들던 것 */
-    el.style.transform='translate('+Math.round(el._sx-w/2)+'px,'+Math.round(bot)+'px) translateY(-100%)';
-    el.classList.toggle('lift', bot<el._sy-1);
+    { const _tf='translate('+Math.round(el._sx-w/2)+'px,'+Math.round(bot)+'px) translateY(-100%)'; if(el._tf!==_tf){ el._tf=_tf; el.style.transform=_tf; } }   /* v3.36 #10: 같은 위치면 다시 쓰지 않음 */
+    { const _lf=bot<el._sy-1; if(el._lf!==_lf){ el._lf=_lf; el.classList.toggle('lift',_lf); } }
     PL.push({sx:el._sx,top:top,bot:bot,w:w,h:h});
     /* 말풍선이 화면 아래쪽 1/3에 있으면 튜토리얼 힌트는 잠시 비켜난다 */
     try{ if(bot>_H-238&&Math.abs(el._sx-_W/2)<250) HINTB=performance.now()+400; }catch(e){} }
@@ -5320,7 +5320,7 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
         if(c.data&&!c.backed&&Math.random()<0.45){ c.miss=true; c.major=1; toast('데이터가 유실됐어요! 수리 전에 백업 확인이 필요했어요'); floatText(new THREE.Vector3(c.pos.x,2.4,c.pos.z),'사진이 다 날아갔어요!!','bad'); custLeave(c,false); continue; }
         S.stats.fix++; c.happy=c.happy==null?1:c.happy; custLeave(c,true,({s:40,b:28,c:52})[c.want]+(c.tip||0)); continue; } }
       if(c.el.style.display!=='block'){ c.el.style.display='block'; c._lt=null; }   /* v2.80: 다시 보일 때 폭·높이를 새로 잰다 */
-      setLabel(c); const s=c.el.querySelector('s'); if(s){ let pc; if(c.st==='repair') pc=(1-c.rt/3.5)*100; else if(c.st==='xfer') pc=Math.min(100,c.xt/3*100); else if(c.st==='lab'&&c.labJ&&c.labJ.ph==='fix'){ const _j=c.labJ; pc=(1-Math.max(0,_j.rt)/Math.max(0.1,_j.rt0))*100; if(_j.needPart) pc=Math.min(pc,92); } else if(c.st==='lab'&&c.labJ){ const _j=c.labJ; pc=Math.max(0,Math.min(100,_j.pat/Math.max(1,_j.patMax)*100)); } else pc=Math.max(0,c.pat/c.patMax*100); s.style.width=Math.max(0,Math.min(100,pc))+'%'; const _q=Math.round(Math.max(0,Math.min(100,pc))/5)*5; if(c._pf!==_q){ c._pf=_q; c.el.style.setProperty('--pf',_q); c.el.style.setProperty('--pc',_q>50?'#2fbf5f':_q>25?'#f0a020':'#e8402f'); const _h=_q<=25&&c.st!=='repair'&&c.st!=='xfer'; if(_h&&!c.el.classList.contains('v322h')){ c.el.classList.add('v336pp'); const _e=c.el; setTimeout(()=>_e.classList.remove('v336pp'),220); } c.el.classList.toggle('v322h',_h); } } lbPlace(c.el,c.pos,2.05,Math.hypot(player.pos.x-c.pos.x,player.pos.z-c.pos.z)); }
+      setLabel(c); const s=c.el.querySelector('s'); if(s){ let pc; if(c.st==='repair') pc=(1-c.rt/3.5)*100; else if(c.st==='xfer') pc=Math.min(100,c.xt/3*100); else if(c.st==='lab'&&c.labJ&&c.labJ.ph==='fix'){ const _j=c.labJ; pc=(1-Math.max(0,_j.rt)/Math.max(0.1,_j.rt0))*100; if(_j.needPart) pc=Math.min(pc,92); } else if(c.st==='lab'&&c.labJ){ const _j=c.labJ; pc=Math.max(0,Math.min(100,_j.pat/Math.max(1,_j.patMax)*100)); } else pc=Math.max(0,c.pat/c.patMax*100); { const _w=Math.round(Math.max(0,Math.min(100,pc)))+'%'; if(s._w!==_w){ s._w=_w; s.style.width=_w; } } const _q=Math.round(Math.max(0,Math.min(100,pc))/5)*5; if(c._pf!==_q){ c._pf=_q; c.el.style.setProperty('--pf',_q); c.el.style.setProperty('--pc',_q>50?'#2fbf5f':_q>25?'#f0a020':'#e8402f'); const _h=_q<=25&&c.st!=='repair'&&c.st!=='xfer'; if(_h&&!c.el.classList.contains('v322h')){ c.el.classList.add('v336pp'); const _e=c.el; setTimeout(()=>_e.classList.remove('v336pp'),220); } c.el.classList.toggle('v322h',_h); } } lbPlace(c.el,c.pos,2.05,Math.hypot(player.pos.x-c.pos.x,player.pos.z-c.pos.z)); }
     else if(c.st==='leave'){ if(walkTo(c,dt,3.4)){ scene.remove(c.ch.g); c.el.remove(); custs.splice(k,1); continue; } }
     c.ch.g.position.copy(c.pos); c.ch.g.rotation.y=angLerp(c.ch.g.rotation.y,c.face,Math.min(1,dt*15)); animChar(c.ch,c.speed,dt,false); }
   lbFlush();
@@ -6408,9 +6408,9 @@ try{ const st=document.createElement('style'); st.textContent='#v311g{position:f
   const $i=id=>document.getElementById(id);
   // 든 물건: 사장님 머리 위
   setInterval(function(){ try{
-    const c=$i('carry'); if(!c) return; const txt=(c.textContent||''); const has=/[1-9]/.test((txt.match(/(\d+)\s*\/\s*\d+/)||[])[1]||'')||!!c.querySelector('.cs.on');
+    const c=$i('carry'); if(!c) return; if(document.body.classList.contains('v321')) return;   /* v3.36 GPT 35차 #10: 쟁반으로 바뀌어 숨긴 '든 물건' 칸을 90ms마다 계속 고치던 것 */ const txt=(c.textContent||''); const has=/[1-9]/.test((txt.match(/(\d+)\s*\/\s*\d+/)||[])[1]||'')||!!c.querySelector('.cs.on');
     const run=typeof dayState!=='undefined'&&(dayState==='run'||dayState==='pre');
-    if(!has||!run){ c.classList.add('v317off'); return; } c.classList.remove('v317off');
+    if(!has||!run){ if(!c.classList.contains('v317off')) c.classList.add('v317off'); return; } if(c.classList.contains('v317off')) c.classList.remove('v317off');
     const p=ftueScr(player.pos.x,2.55,player.pos.z); if(p){ c.style.left=Math.round(p[0])+'px'; c.style.top=Math.round(p[1])+'px'; }
   }catch(_){} },90);
   // 평점: 진행 바 안
