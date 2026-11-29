@@ -6784,8 +6784,8 @@ function bizNeed(){ const B=bizS(), fr=bizFreeRep(B)!==-1; return B.deals.filter
 function bizBadge(){ try{ let b=$('bizBtn'); const show=bizOn()&&!document.body.classList.contains('title')&&!document.body.classList.contains('ftue');
     if(!show){ if(b) sCss(b,'display','none'); return; }
     if(!b){ b=document.createElement('button'); b.id='bizBtn'; b.style.cssText='position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 214px);z-index:6;border:0;border-radius:16px;width:62px;height:58px;font:900 11px var(--b);color:#fff;background:linear-gradient(#5a6cff,#3443c8);box-shadow:0 3px 0 #1f2a8a;line-height:1.15';
-      b.onclick=e=>{ e.stopPropagation(); bizOpen(); }; document.body.appendChild(b); }
-    const n=bizNeed(); sCss(b,'display',BIZ.open?'none':'block'); sHtml(b,'<span style="font-size:22px">💼</span><br>비즈니스'+(n?'<em style="position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e8342a;color:#fff;font:900 12px/20px var(--b);font-style:normal">'+n+'</em>':'')); }catch(e){} }
+      b.onclick=e=>{ e.stopPropagation(); bizOpen(); }; b.setAttribute('aria-label','비즈니스'); b.title='비즈니스'; document.body.appendChild(b); }
+    const n=bizNeed(); sCss(b,'display',BIZ.open?'none':'block'); sHtml(b,'<span style="font-size:22px;line-height:44px">💼</span>'+(n?'<em style="position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e8342a;color:#fff;font:900 12px/20px var(--b);font-style:normal">'+n+'</em>':'')); }catch(e){} }
 /* ---- 3D 사무실: 카펫·파티션 책상·팀장실·유리 회의실·라운지·탕비실·조명 ---- */
 function bizBuild(){ if(BIZ.built) return; BIZ.built=true; try{ if(typeof floorPlane!=='function') return;
     const sc=new THREE.Scene(); sc.background=new THREE.Color('#2a3348'); BIZ.scene=sc;
