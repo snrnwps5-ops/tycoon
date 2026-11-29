@@ -2714,7 +2714,7 @@ var STX=8.55, SBL=-8.55, SBF=7.05, SBB=-10.05, EXPW=0; const OB=[];   /* v2.98: 
 const WALLM=[];  // v2.5: 인테리어 벽 색 교체용 (벽 재질·반복·원본 텍스처)
 { const gr=new THREE.Mesh(new THREE.PlaneGeometry(120,120),mat(THM.ground)); gr.rotation.x=-Math.PI/2; gr.receiveShadow=true; scene.add(gr); }
 // street
-box(120,0.04,4,V335?'#7d8e98':'#4a4f5c',0,0.02,14.0).castShadow=false; for(let i=-12;i<13;i++) box(1.4,0.05,0.16,'#ffffff',i*4,0.03,14.0).castShadow=false;
+box(120,0.04,4,V335?'#7d8e98':'#4a4f5c',0,0.02,14.0).castShadow=false; { const _lg=new THREE.Group(); scene.add(_lg); for(let i=-12;i<13;i++) box(1.4,0.05,0.16,'#ffffff',i*4,0.03,14.0,_lg).castShadow=false; setTimeout(()=>{ try{ v336Inst(_lg,6); }catch(e){} },0); }   /* v3.36: 차선 25개 → 인스턴스 1개 */
 { const pt=canvasTex((g,w,h)=>{ g.fillStyle=V335?'#cfc9bd':'#959ba6'; g.fillRect(0,0,w,h); const C=V335?['#ebe7de','#e2ddd2','#efebe3']:['#c4c8cf','#b6bbc4','#cdd0d6']; for(let y=0;y<4;y++) for(let x=0;x<4;x++){ g.fillStyle=C[(x*3+y*5)%3]; g.fillRect(x*32+2,y*32+2,28,28); } },128,128);
   pt.wrapS=pt.wrapT=THREE.RepeatWrapping; pt.repeat.set(30,2.2); const sw=new THREE.Mesh(new THREE.BoxGeometry(60,0.06,4.4),new THREE.MeshLambertMaterial({map:pt})); sw.position.set(0,0.03,9.9); sw.receiveShadow=true; scene.add(sw);
   /* v2.11: 매장 좌우 인도 포장 — 세로 화면 하단/모서리에 매장 밖 잔디가 비치지 않도록(스테이지 1) */
@@ -2734,7 +2734,7 @@ box(120,0.04,4,V335?'#7d8e98':'#4a4f5c',0,0.02,14.0).castShadow=false; for(let i
     const fsw=new THREE.Mesh(new THREE.BoxGeometry(160,0.06,2.1),new THREE.MeshLambertMaterial({map:pt2})); fsw.position.set(0,0.03,17.2); fsw.receiveShadow=true; scene.add(fsw);
     const fcb=box(160,0.16,0.2,V335?'#d8d2c4':'#8a8f98',0,0.08,16.1); fcb.castShadow=false;
     /* 입구 앞 횡단보도 */
-    for(let i=0;i<7;i++) box(0.52,0.012,3.6,'#e6ebf2',-3.6+i*1.2,0.047,14.0).castShadow=false;
+    { const _cw=new THREE.Group(); scene.add(_cw); for(let i=0;i<7;i++) box(0.52,0.012,3.6,'#e6ebf2',-3.6+i*1.2,0.047,14.0,_cw).castShadow=false; setTimeout(()=>{ try{ v336Inst(_cw,6); }catch(e){} },0); }
     /* 먼 쪽 도심 블록 2열 — 화면 하단(남쪽)을 도심으로 채운다 */
     const ct=canvasTex((g,w,h)=>{ g.fillStyle=V335?'#e9dcc4':'#4a5160'; g.fillRect(0,0,w,h); g.fillStyle=V335?'#9fcfc2':'#222834'; for(let y=0;y<4;y++) for(let x=0;x<4;x++){ g.fillRect(x*32+7,y*32+9,18,14); } g.fillStyle='rgba(255,255,255,.05)'; g.fillRect(0,0,w,3); },128,128);
     ct.wrapS=ct.wrapT=THREE.RepeatWrapping;
@@ -6063,7 +6063,10 @@ function v335Sweep(){ if(!V335) return; const bb=new THREE.Box3(), sz=new THREE.
     const big=Math.max(sz.x,sz.z)>0.7; const key=m.uuid+(big?'b':'s'); let nm=done.get(key); if(!nm){ nm=m.clone(); nm.color.set(big?C335.mnD:'#dfe6ea'); done.set(key,nm); } o.material=nm; n++; });
   window.__V335N=n; }
 setTimeout(v335Sweep,50); setTimeout(v335Sweep,4600);   /* 3초 뒤 붙는 매장 디테일(V289)까지 한 번 더 */
-var V336P=[], V336S={t:[]}, V336J=[];   /* v3.36: 전달 팝, 직원 ✓ */
+var V336P=[], V336S={t:[]}, V336J=[];
+/* v3.36: 그룹 안에서 같은 모양·같은 재질 정적 메시가 n개 이상이면 InstancedMesh 1개로 합친다(겉모습 동일, 드로우콜 n→1) */
+function v336Inst(g,n){ const by=new Map(); g.children.slice().forEach(o=>{ if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.children.length) return; const k=o.geometry.uuid+'|'+o.material.uuid; if(!by.has(k)) by.set(k,[]); by.get(k).push(o); });
+  let saved=0; by.forEach(L=>{ if(L.length<n) return; const im=new THREE.InstancedMesh(L[0].geometry,L[0].material,L.length); L.forEach((o,i)=>{ o.updateMatrix(); im.setMatrixAt(i,o.matrix); g.remove(o); }); im.instanceMatrix.needsUpdate=true; im.castShadow=L[0].castShadow; im.receiveShadow=L[0].receiveShadow; g.add(im); saved+=L.length-1; }); window.__V336INST=(window.__V336INST||0)+saved; return saved; }   /* v3.36: 전달 팝, 직원 ✓ */
 var V336V=[], V336C={pool:[],act:[]};
 function v336Coins(x,y,z,n){ for(let k=0;k<n&&V336C.act.length<12;k++){ const m=V336C.pool.pop()||new THREE.Mesh(gget('v336coin',()=>new THREE.CylinderGeometry(0.075,0.075,0.022,12)),mat('#ffd23f')); m.position.set(x,y,z); m.rotation.set(Math.PI/2*Math.random(),0,0); m.scale.setScalar(1); scene.add(m); const a=Math.random()*Math.PI*2; V336C.act.push({m,t:0,L:0.25+Math.random()*0.1,v:new THREE.Vector3(Math.cos(a)*1.3,1.9+Math.random()*0.6,Math.sin(a)*1.3)}); } }
 /* v3.36 GPT 17차 #6: 손님이 원하는 상품이 처음 보일 때, 그 상품 선반 바닥에 1.5초 오렌지 테두리(화면에 한 곳만) */
@@ -16724,6 +16727,7 @@ var V289=(function(){
         pl.position.set(q[0]+q[2]*0.02,1.52,q[1]); pl.rotation.y=q[2]>0?Math.PI/2:-Math.PI/2; g.add(pl);
         box(0.06,1.36,1.04,_v335?_C.mnM2:'#1d2433',q[0],1.52,q[1],g);
       });
+      try{ if(typeof v336Inst==='function') v336Inst(g,6); }catch(e){}   /* v3.36 GPT 39차 #7: 벽 기둥·띠 같은 반복 정적 부품을 인스턴스로 묶어 드로우콜 절감 */
       window.__V289_DETAIL=g.children.length;
       return window.__V289_DETAIL;
     }catch(e){ window.__V289_DETAILERR=String(e&&e.message||e); return -1; }

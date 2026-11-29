@@ -4558,7 +4558,10 @@ function v335Sweep(){ if(!V335) return; const bb=new THREE.Box3(), sz=new THREE.
     const big=Math.max(sz.x,sz.z)>0.7; const key=m.uuid+(big?'b':'s'); let nm=done.get(key); if(!nm){ nm=m.clone(); nm.color.set(big?C335.mnD:'#dfe6ea'); done.set(key,nm); } o.material=nm; n++; });
   window.__V335N=n; }
 setTimeout(v335Sweep,50); setTimeout(v335Sweep,4600);   /* 3초 뒤 붙는 매장 디테일(V289)까지 한 번 더 */
-var V336P=[], V336S={t:[]}, V336J=[];   /* v3.36: 전달 팝, 직원 ✓ */
+var V336P=[], V336S={t:[]}, V336J=[];
+/* v3.36: 그룹 안에서 같은 모양·같은 재질 정적 메시가 n개 이상이면 InstancedMesh 1개로 합친다(겉모습 동일, 드로우콜 n→1) */
+function v336Inst(g,n){ const by=new Map(); g.children.slice().forEach(o=>{ if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.children.length) return; const k=o.geometry.uuid+'|'+o.material.uuid; if(!by.has(k)) by.set(k,[]); by.get(k).push(o); });
+  let saved=0; by.forEach(L=>{ if(L.length<n) return; const im=new THREE.InstancedMesh(L[0].geometry,L[0].material,L.length); L.forEach((o,i)=>{ o.updateMatrix(); im.setMatrixAt(i,o.matrix); g.remove(o); }); im.instanceMatrix.needsUpdate=true; im.castShadow=L[0].castShadow; im.receiveShadow=L[0].receiveShadow; g.add(im); saved+=L.length-1; }); window.__V336INST=(window.__V336INST||0)+saved; return saved; }   /* v3.36: 전달 팝, 직원 ✓ */
 var V336V=[], V336C={pool:[],act:[]};
 function v336Coins(x,y,z,n){ for(let k=0;k<n&&V336C.act.length<12;k++){ const m=V336C.pool.pop()||new THREE.Mesh(gget('v336coin',()=>new THREE.CylinderGeometry(0.075,0.075,0.022,12)),mat('#ffd23f')); m.position.set(x,y,z); m.rotation.set(Math.PI/2*Math.random(),0,0); m.scale.setScalar(1); scene.add(m); const a=Math.random()*Math.PI*2; V336C.act.push({m,t:0,L:0.25+Math.random()*0.1,v:new THREE.Vector3(Math.cos(a)*1.3,1.9+Math.random()*0.6,Math.sin(a)*1.3)}); } }
 /* v3.36 GPT 17차 #6: 손님이 원하는 상품이 처음 보일 때, 그 상품 선반 바닥에 1.5초 오렌지 테두리(화면에 한 곳만) */
@@ -15192,6 +15195,7 @@ var V289=(function(){
         pl.position.set(q[0]+q[2]*0.02,1.52,q[1]); pl.rotation.y=q[2]>0?Math.PI/2:-Math.PI/2; g.add(pl);
         box(0.06,1.36,1.04,_v335?_C.mnM2:'#1d2433',q[0],1.52,q[1],g);
       });
+      try{ if(typeof v336Inst==='function') v336Inst(g,6); }catch(e){}   /* v3.36 GPT 39차 #7: 벽 기둥·띠 같은 반복 정적 부품을 인스턴스로 묶어 드로우콜 절감 */
       window.__V289_DETAIL=g.children.length;
       return window.__V289_DETAIL;
     }catch(e){ window.__V289_DETAILERR=String(e&&e.message||e); return -1; }
