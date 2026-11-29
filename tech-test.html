@@ -6340,10 +6340,10 @@ try{ const st=document.createElement('style'); st.textContent='#v311g{position:f
     const db=document.getElementById('dayBar'), fl=document.getElementById('v287fl'), bz=document.getElementById('bizBtn'), t=document.getElementById('toast');
     document.body.classList.toggle('toaston',!!(t&&t.classList.contains('on')));
     if(!vis(db)) return;
-    let y=Math.round(db.getBoundingClientRect().bottom+8), k='';
+    let y=Math.round(db.getBoundingClientRect().bottom+8), k='', y0=y;
     const lc=document.getElementById('labChip'); if(document.body.classList.contains('v317c')&&lc&&getComputedStyle(lc).display!=='none'){ if(lc._y!==y){ lc._y=y; lc.style.top=y+'px'; } y+=Math.round(lc.getBoundingClientRect().height)+8; }
     if(vis(fl)){ const h=Math.round(fl.getBoundingClientRect().height); if(fl._y!==y){ fl._y=y; fl.style.top=y+'px'; } y+=h+8; k+='f'; }
-    if(bz&&bz.style.display!=='none'){ const ty=Math.max(y,214); if(bz._y!==ty){ bz._y=ty; bz.style.top=ty+'px'; } }
+    if(bz&&bz.style.display!=='none'){ const ty=y0;   /* v3.36 GPT 44차: 비즈니스는 오른쪽 위, 진행 바 바로 아래 고정 */ if(bz._y!==ty){ bz._y=ty; bz.style.top=ty+'px'; } }
   }catch(e){} },400);
 }catch(e){} })();
 /* v3.17: 알림 칸 하나 — 사용자 요청 '알림들은 한 칸에 모아서'. 진행 바 바로 아래 한 자리에 가장 급한 알림 하나만 보인다.
@@ -6783,7 +6783,7 @@ function bizTick(){ try{ const now=Date.now(), dt=BIZ.lastT?Math.min(now-BIZ.las
 function bizNeed(){ const B=bizS(), fr=bizFreeRep(B)!==-1; return B.deals.filter(d=>d.st==='new'&&fr).length+B.deals.filter(d=>d.st==='nego'&&!d.asked&&d.p>=0.5).length+B.later.filter(l=>Date.now()>=l.retry).length+(hrPool().length&&!S.hrSeen?1:0); }
 function bizBadge(){ try{ let b=$('bizBtn'); const show=bizOn()&&!document.body.classList.contains('title')&&!document.body.classList.contains('ftue');
     if(!show){ if(b) sCss(b,'display','none'); return; }
-    if(!b){ b=document.createElement('button'); b.id='bizBtn'; b.style.cssText='position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 214px);z-index:6;border:0;border-radius:16px;width:62px;height:58px;font:900 11px var(--b);color:#fff;background:linear-gradient(#5a6cff,#3443c8);box-shadow:0 3px 0 #1f2a8a;line-height:1.15';
+    if(!b){ b=document.createElement('button'); b.id='bizBtn'; b.style.cssText='position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 110px);z-index:6;border:0;border-radius:16px;width:62px;height:58px;font:900 11px var(--b);color:#fff;background:linear-gradient(#5a6cff,#3443c8);box-shadow:0 3px 0 #1f2a8a;line-height:1.15';
       b.onclick=e=>{ e.stopPropagation(); bizOpen(); }; b.setAttribute('aria-label','비즈니스'); b.title='비즈니스'; document.body.appendChild(b); }
     const n=bizNeed(); sCss(b,'display',BIZ.open?'none':'block'); sHtml(b,'<span style="font-size:22px;line-height:44px">💼</span>'+(n?'<em style="position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e8342a;color:#fff;font:900 12px/20px var(--b);font-style:normal">'+n+'</em>':'')); }catch(e){} }
 /* ---- 3D 사무실: 카펫·파티션 책상·팀장실·유리 회의실·라운지·탕비실·조명 ---- */
