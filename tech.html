@@ -2904,10 +2904,10 @@ if(V335) try{ /* v3.35: GPT 13차 '가운데 바닥이 비어 보임' — 동선
   const rt=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle=C335.mnL; g.beginPath(); g.arc(w/2,h/2,w/2-4,0,7); g.fill(); g.strokeStyle=C335.mnM; g.lineWidth=14; g.beginPath(); g.arc(w/2,h/2,w/2-14,0,7); g.stroke();
     g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=5; g.setLineDash([16,12]); g.beginPath(); g.arc(w/2,h/2,w/2-34,0,7); g.stroke(); g.setLineDash([]);
     g.fillStyle='#fff7ea'; g.beginPath(); g.arc(w/2,h/2,w*0.27,0,7); g.fill(); g.fillStyle=C335.pt; g.font='900 46px "Pretendard",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('MEGA',w/2,h/2-16); g.fillStyle=C335.ink; g.font='bold 30px "Pretendard",sans-serif'; g.fillText('TECH',w/2,h/2+24); },256,256);
-  const rg=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({color:'#dcefe6',map:rt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); rg.rotation.x=-Math.PI/2; rg.position.set(2.9,0.102,-2.6); rg.receiveShadow=true; rg.renderOrder=1; scene.add(rg); }catch(e){}
+  const rg=new THREE.Mesh(new THREE.PlaneGeometry(2.8,2.8),new THREE.MeshLambertMaterial({color:'#dcefe6',map:rt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); rg.rotation.x=-Math.PI/2; rg.position.set(2.9,0.102,-2.6); rg.receiveShadow=true; rg.renderOrder=1; scene.add(rg); window.__V335RUG=rg; }catch(e){}
 if(V335) try{ /* v3.36 GPT 30차 #3: 바닥 반복감 줄이기 — 매장 전체에 아주 낮은 주파수의 밝기 얼룩(±3%)을 한 장 덮는다(텍스처 1장, 반복 없음) */
   const nt=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h); const r=v288Rnd(3361); for(let k=0;k<26;k++){ const x=r()*w, y=r()*h, rad=w*(0.12+r()*0.18), lt=r()<0.5; const gr=g.createRadialGradient(x,y,0,x,y,rad); gr.addColorStop(0,lt?'rgba(255,250,240,.045)':'rgba(120,80,40,.04)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); } },128,128);
-  const nm=new THREE.Mesh(new THREE.PlaneGeometry(18.4,18.4),new THREE.MeshBasicMaterial({map:nt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})); nm.rotation.x=-Math.PI/2; nm.position.set(0,0.0915,-1.5); nm.renderOrder=0; scene.add(nm); }catch(e){}
+  const nm=new THREE.Mesh(new THREE.PlaneGeometry(18.4,18.4),new THREE.MeshBasicMaterial({map:nt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})); nm.rotation.x=-Math.PI/2; nm.position.set(0,0.0915,-1.5); nm.renderOrder=0; scene.add(nm); window.__V335NZ=nm; }catch(e){}
 const FLM0=FLM.material.map;  // v2.5: 인테리어 바닥 교체 후 되돌릴 원본 텍스처
 FLM.userData.baseMap=FLM0;
 try{ window.__V288_FLOORKIND=(STG===0?'wood':(STG>=2?'marble':'terrazzo'));
@@ -15825,7 +15825,7 @@ var V287=(function(){
   }
   function elevator(fl){
     try{
-      var EG=new THREE.Group(); EG.position.set(0.55,0,-9.9); G.add(EG); var _n=(typeof V335!=='undefined'&&V335&&fl===0), _C=_n?C335:null;   /* v3.35: 1층 엘리베이터 크림·민트 */
+      var EG=new THREE.Group(); EG.position.set(0.55,0,-9.9); G.add(EG); var _n=(typeof V335!=='undefined'&&V335), _C=_n?C335:null;   /* v3.36: 모든 층 엘리베이터 새 팔레트 */   /* v3.35: 1층 엘리베이터 크림·민트 */
       box(1.5,2.4,0.46,_n?'#fff3df':'#eef2f8',0,1.2,0,EG);
       box(1.6,0.14,0.56,_n?_C.mnM:'#d7dee8',0,2.44,0,EG);
       box(0.62,1.98,0.06,_n?_C.door:'#c3cedd',-0.34,1.0,0.24,EG);
@@ -15914,7 +15914,7 @@ var V287=(function(){
       /* v2.97: 1F 체험존 아치 — 1F에서만 보이고 1F에서만 충돌한다. 2F 이상에서는 숨기고 박스도 끈다.
          (2F에서 아치 안쪽이 빈 바닥으로 보여 상담·대기가 그 안에서 벌어지던 문제의 근본 수정) */
       try{ var AG2=window.__V287_ARCH, AB2=window.__V287_ARCHB;
-        if(AG2) AG2.visible=(fl===0);
+        if(AG2) AG2.visible=(fl===0); if(window.__V335RUG) window.__V335RUG.visible=(fl===0);   /* v3.36 GPT 37차 P0: 1층 러그가 2층에 보이던 것 */
         if(fl===0&&AB2) window.__V287_ARCHOB=ob2(AB2.x1,AB2.x2,AB2.z1,AB2.z2);
       }catch(e){}
       try{ v296FloorLight(fl,themeOf(fl),th); }catch(e){}   /* v2.96 ①③ 층별 조명·안개·노출 */
@@ -15925,7 +15925,7 @@ var V287=(function(){
       try{
         if(typeof FLM!=='undefined'&&FLM&&FLM.material&&FLM.material.color){
           if(FLM0===null) FLM0='#'+FLM.material.color.getHexString();
-          FLM.material.color.set(fl>0?th.tint:FLM0);
+          FLM.material.color.set(fl>0?((typeof V335!=='undefined'&&V335)?'#e7d8c2':th.tint):FLM0);   /* v3.36 GPT 37차: 상층 바닥이 하얗게 바래던 것 → 차분한 베이지 */
         }
         if(typeof v288FloorMap==='function'&&FLM&&FLM.material){
           var kk=themeOf(fl);
