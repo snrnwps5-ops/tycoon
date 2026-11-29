@@ -17,7 +17,7 @@ const STG=d=>d<4?0:d<8?1:d<11?2:d<15?3:d<19?4:5;
   for(const d of days){ const st=STG(d), P=PROG[st];
     const T=await L.open(b,'3d',{state:{day:d,curStage:st,up:P.up,unl:P.unl,auto:P.auto,dayStars:Array(d).fill(2),sysSeen:{1:1,2:1,3:1},reviews:[5,4,5,4,5,5,4,5,4,5],lp:{streak:0,best:0,chests:0,fever:0},boostD:mode==='boost'?d:-1,vipPass:mode==='vip'?1:0,ev:{[d]:''},
       crew:P.crew.map((r,i)=>({role:r,name:'직원'+i,spd:1.05,acc:0.92,wage:20,lv:Math.min(4,1+st),sat:80,hiredDay:0,face:i}))}});
-    await T.toPreDay(); await T.click('dayGo'); await L.W(500);
+    await T.toPreDay(); await T.ev(()=>{const g=document.getElementById('dayGo')||document.getElementById('v262Go'); if(g) g.click();}); await L.W(500);
     const info=await T.ev(()=>{ const c=window.__T.dayCfg(window.__H.S.day); return {goal:c.goal,dur:c.dur}; });
     await T.ev((GAP)=>{ window.__TS=4; const P=window.__T.player.pos; P.x=-6; P.z=-7; let acc=0;
       window.__simI=setInterval(()=>{ const T=window.__T, H=window.__H; if(T.st!=='run') return; const m=document.getElementById('modal');

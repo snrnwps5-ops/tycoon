@@ -2899,8 +2899,12 @@ function v335FloorTex(){ return canvasTex(function(g,w,h){ g.fillStyle='#f5e8cf'
     const r=v288Rnd(335); for(let k=0;k<900;k++){ g.fillStyle='rgba('+(r()<.5?'255,250,238,':'170,130,80,')+(0.03+r()*0.04).toFixed(3)+')'; g.fillRect(r()*w,r()*h,2,2); }
     g.strokeStyle='rgba(185,150,105,.22)'; g.lineWidth=2; for(let i=0;i<=n;i++){ g.beginPath(); g.moveTo(i*c,0); g.lineTo(i*c,h); g.stroke(); g.beginPath(); g.moveTo(0,i*c); g.lineTo(w,i*c); g.stroke(); } },256,256); }
 const FLM=(STG===0)?floorPlane(18.4,18.4,V335?herringTex(['#dcb488','#d6ad80','#e0ba90','#d2a678','#dab284']):herringTex(),V335?[10,10.4]:[9,9.5],0,-1.5)
+  :(V335&&window.__V336FL!==false)?floorPlane(18.4,18.4,(function(){ /* v3.36 루틴(GPT 43차 ②③): 지점별 바닥 개성 — 부산 테라조·서울 대리석·공항 대형 타일·뉴욕 따뜻한 테라조·본사 석재 타일 */
+      const F=TS.floor; if(STG===3) return tileTex('#f2f4f2','#e6ebe8','rgba(120,140,135,.28)',2);
+      if(STG===5) return tileTex('#eeeceb','#e3e1de','rgba(110,115,130,.30)',4);
+      return STG===2?marbleTex(F[0],F[1],F[2]):terrazzoTex(F[0],F[1],F[2]); })(),STG===3?[4.6,4.8]:STG===5?[4.6,4.8]:STG===2?[4.5,4.8]:[9,9.5],0,-1.5)
   :floorPlane(18.4,18.4,(STG>=2?marbleTex(TS.floor[0],TS.floor[1],TS.floor[2]):terrazzoTex(TS.floor[0],TS.floor[1],TS.floor[2])),STG>=2?[4.5,4.8]:[9,9.5],0,-1.5);
-if(V335){ try{ FLM.material.color.set(STG===0?'#fbefdc':'#d3c9ba');   /* GPT 15차: 바닥 -5%로 가구와 분리 */ FLM.material.roughness=0.8; }catch(e){} }   /* v3.35: 컨셉 바닥 RGB(241,207,162)에 맞춰 조금 밝고 덜 진하게, 판재는 더 잘게 */
+if(V335){ try{ FLM.material.color.set(STG===0?'#fbefdc':(window.__V336FL!==false?['','#cbd9df','#d6cfe2','#d2e0db','#e4cba6','#cfd1d8'][STG]:'#d3c9ba'));   /* GPT 15차: 바닥 -5%로 가구와 분리 */ FLM.material.roughness=0.8; }catch(e){} }   /* v3.35: 컨셉 바닥 RGB(241,207,162)에 맞춰 조금 밝고 덜 진하게, 판재는 더 잘게 */
 if(V335) try{ /* v3.35: GPT 13차 '가운데 바닥이 비어 보임' — 동선을 막지 않는 둥근 민트 러그(바닥 장식만, 충돌 없음) */
   const rt=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle=C335.mnL; g.beginPath(); g.arc(w/2,h/2,w/2-4,0,7); g.fill(); g.strokeStyle=C335.mnM; g.lineWidth=14; g.beginPath(); g.arc(w/2,h/2,w/2-14,0,7); g.stroke();
     g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=5; g.setLineDash([16,12]); g.beginPath(); g.arc(w/2,h/2,w/2-34,0,7); g.stroke(); g.setLineDash([]);
