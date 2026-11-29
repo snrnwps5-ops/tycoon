@@ -4334,7 +4334,7 @@ try{ setTimeout(v316AutoGo,1500); }catch(e){}
   var cv=document.createElement('canvas'); cv.width=256; cv.height=256; var g=cv.getContext('2d'); var tex=new THREE.CanvasTexture(cv);
   var m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set(-0.9,0.06,-8.3); m.renderOrder=2; m.visible=false; scene.add(m);
   var lastTxt='', hold=0, armed=true; GIIMG.addEventListener('load',function(){ lastTxt=''; });
-  function draw(t1,t2,col){ var k=t1+'|'+t2+'|'+col; if(k===lastTxt) return; lastTxt=k; g.clearRect(0,0,256,256); rr(g,8,8,240,240,36); g.fillStyle='rgba(30,30,50,.84)'; g.fill(); g.lineWidth=8; g.strokeStyle=col; g.stroke();
+  function draw(t1,t2,col){ var k=t1+'|'+t2+'|'+col; if(k===lastTxt) return; lastTxt=k; g.clearRect(0,0,256,256); rr(g,8,8,240,240,36); g.fillStyle=(typeof V335!=='undefined'&&V335)?v335Rgba(C335.mnD,.88):'rgba(30,30,50,.84)'; g.fill();   /* v3.36 #9: 층 공사 패드도 해금 패드처럼 새 팔레트 */ g.lineWidth=8; g.strokeStyle=col; g.stroke();
     g.textAlign='center'; if(!giDraw(g,1,28,128,84,92)){ g.font='bold 64px sans-serif'; g.fillText('🏗️',128,92); } g.fillStyle='#fff'; g.font='bold 30px "Noto Sans KR",sans-serif'; g.fillText(t1,128,160); g.fillStyle=col; g.font='bold 28px "Noto Sans KR",sans-serif'; g.fillText(t2,128,206); tex.needsUpdate=true; }
   setInterval(function(){ try{
     var st=(typeof STG==='number')?STG:0, n=V285.nFloors(st), d=V285.floorsDone(st);
