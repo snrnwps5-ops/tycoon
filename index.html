@@ -16085,6 +16085,8 @@ var V287=(function(){
           try{
             var model=['Casual_Male','Casual_Female','Casual2_Male','Casual2_Female','Worker_Male','Casual3_Female','Suit_Male','Casual_Bald'][(k+fl)%8];
             var ch=makeChar(model,{tint:'#7fb6ff',apron:ROLE[c.role].c,hair:['#1d1a1a','#5a3a22','#8a5a2a','#2a2330'][(k+fl)%4]});
+            /* v3.37 (사용자: 2층 이상 직원도 새 캐릭터로): 1층 직원과 같은 AI 3D 모델 — 매니저=mgr, 나머지=runner + 역할 색 */
+            try{ if(typeof v331On==='function'&&v331On()) v331Attach(ch,c.role==='mgr'?'mgr':'runner',null,{hue:[-14,0,14][(k+fl)%3],tint:c.role==='mgr'?null:({sales:'#79a8f0',biz:'#bfa4ec',repair:'#55bfa3'}[c.role]||'#79a8f0'),sc:0.94+((k*7+fl*3)%13)/100}); }catch(_){}
             var el=document.createElement('div'); el.className='ntag';
             el.innerHTML='<i style="background:'+ROLE[c.role].c+'">'+ROLE[c.role].ic+'</i><em class="tg" style="background:'+GC[c.gr]+'">'+c.gr+'</em><b class="nm">'+c.nm+'</b> <span class="se">'+rkOf(c)+'</span>';
             el.style.display='none'; $('labels').appendChild(el);
@@ -16336,6 +16338,8 @@ var V287=(function(){
         lk?{tint:lk.tint,hair:lk.hair,acc:lk.acc,accC:lk.accC,accC2:lk.accC2,hs:lk.hs,iris:lk.iris,look:lk.look}
           :{tint:Math.random()<0.6?pick1(SHIRTS):null,hs:pick1(['fringe','bob','swept','bun','pony','buzz','long']),iris:pick1(['#4a3a2a','#3a2a4a','#2a4a3a','#5a3a2a'])});
     }catch(e){ return null; }
+    /* v3.37: 2층 이상 손님도 1층과 같은 규칙으로 AI 3D 할아버지 손님 30% */
+    try{ if(typeof v331On==='function'&&v331On()&&Math.random()<0.3) v331Attach(ch,'grandpa',null,{sc:0.92+Math.random()*0.16,hue:[-16,0,16][Math.floor(Math.random()*3)]}); }catch(_){}
     var c={ch:ch,type:type,spot:sp,pos:new THREE.Vector3(0,0,8.4),
       wp:[new THREE.Vector3(0,0,5.4),new THREE.Vector3(sp.x,0,sp.z)],
       st:'enter',pat:26,patMax:26,face:sp.face,want:null,happy:0,fl:fl,el:document.createElement('div')};
