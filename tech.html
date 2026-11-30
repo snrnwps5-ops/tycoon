@@ -14336,7 +14336,7 @@ var V285=(function(){
       {n:'2층 R&D 이노베이션 랩',sec:7200,req:[{k:'hq3',need:2,txt:'본사 혜택 2종 Lv.3 이상'}]},
       {n:'3층 AI 코어 센터',sec:10800,req:[{k:'lead',need:2,txt:'포지션 리드 2명'},{k:'geare',need:1,txt:'에픽 이상 장비 1개 착용'}]},
       {n:'4층 글로벌 서플라이 홀',sec:14400,req:[{k:'hqsum',need:8,txt:'본사 혜택 합계 Lv.8'}]},
-      {n:'5층 이그제큐티브 라운지',sec:21600,req:[{k:'rate',need:4.4,txt:'평점 ★4.4 이상'},{k:'gearl',need:1,txt:'전설 장비 1개 착용'}]},
+      {n:'5층 이그제큐티브 라운지',sec:21600,req:[{k:'rate',need:4.4,txt:'평점 ★4.4 이상'},{k:'geare2',need:2,txt:'에픽 이상 장비 2개 착용'}]},
       {n:'6층 글로벌 컨트롤 타워',sec:28800,req:[{k:'stars',need:26,txt:'누적 ★ 26개'},{k:'hqsum',need:10,txt:'본사 혜택 합계 Lv.10'}]}
     ]}
   ];
@@ -14546,6 +14546,7 @@ var V285=(function(){
       case 'hqsum': return hqSum();
       case 'geare': return maxEqR()>=2?1:0;   /* v3.12: '등급 번호 3'이 '3개'로 읽히던 문제 — 착용 여부(0/1)로 */
       case 'gearl': return maxEqR()>=3?1:0;
+      case 'geare2': { var _n=0; GK.forEach(function(k){ if(V.eq[k]>=2) _n++; }); return _n; }   /* v3.36 GPT 72차: 착용 중인 에픽 이상 장비 수(슬롯별) */
     }
     return 0;
   }
