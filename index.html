@@ -2118,6 +2118,8 @@ function switchBranch(targetStage){
       {role:'runner',name:baseNames[0],lv:v336LvX('runner'),sat:85,wage:25*(targetStage+1),spd:1.0+0.05*targetStage,acc:0.88,hiredDay:S.day||0,face:targetStage%9},
       {role:'tech',name:baseNames[1],lv:v336LvX('tech'),sat:85,wage:30*(targetStage+1),spd:1.0+0.05*targetStage,acc:0.88,hiredDay:S.day||0,face:(targetStage+3)%9}
     ];
+    /* v3.36 루틴(GPT 60차 ②, A/B 전까지 꺼짐): 서울부터 새 지점 첫 방문 기본 직원 3명(스펙 추가) */
+    const V336BASE3=false; if(V336BASE3&&targetStage>=2) S.crew.push({role:'spec',name:(['','','유나','다온','레오','에이든'][targetStage]||'스펙'),lv:1,sat:85,wage:35*(targetStage+1),spd:1.0+0.05*targetStage,acc:0.88,hiredDay:S.day||0,face:(targetStage+5)%9});
   }
 
   // 3. 현재 지점 변경
@@ -3808,14 +3810,15 @@ setInterval(function(){ try{ if(typeof cam==='undefined'||!staff.some(s=>s.badge
 function v336BadgeAll(popCrew){ try{ staff.forEach(s=>v336Badge(s,popCrew&&s.crew===popCrew)); }catch(e){} }
 /* v3.36 루틴(GPT 59차 디자인 1순위): 새 지점 첫 입장 채용 안내 — 출근 허브 맨 위에 한 번만 끼워 넣음(별도 화면 없음), 버튼 2개(직원 채용 / 닫기), 강제 아님 */
 (function(){ try{ if(typeof S==='undefined'||S.v336nb==null||S.v336nb!==STG||STG<1) return; let tries=0;
-  const iv=setInterval(function(){ try{ tries++; if(tries>120||S.v336nb==null){ clearInterval(iv); return; }
-    const mb=$('mbox'); if(!$('modal').classList.contains('on')||!mb||document.getElementById('v336nb')) return;
-    const n=S.crew.length, nm=STS[STG], d=document.createElement('div'); d.id='v336nb';
+  const iv=setInterval(function(){ try{ tries++; if(S.v336nb==null||(tries>120&&!document.getElementById('v336nb'))){ clearInterval(iv); return; }
+    const mb=$('mbox'); const ex=document.getElementById('v336nb'); if(ex){ if(mb){ const hd=[...mb.children].find(e=>e!==ex); const want=hd?hd.nextSibling:null; if(ex.parentElement!==mb||(hd&&ex.previousElementSibling!==hd)) mb.insertBefore(ex,want===ex?ex.nextSibling:want); } return; }   /* 허브가 요소를 재배치해도 최상단 유지 */
+    if(!$('modal').classList.contains('on')||!mb) return;
+    const n=staff.length||S.crew.length, nm=STS[STG], d=document.createElement('div'); d.id='v336nb'; let hc=0; try{ hc=Math.min.apply(null,['runner','greet'].map(r=>candidates(r)[0].wage*5)); }catch(_){ hc=20*(STG+1)*5; }   /* GPT 60차: 실제 배치 인원 + 가장 싼 채용비 */
     d.style.cssText='margin:0 0 10px;padding:12px 12px 10px;border-radius:16px;background:linear-gradient(160deg,#fff7e8,#ffe9c8);border:2px solid #ffb35c;text-align:left;font:800 13.5px/1.45 var(--b);color:#5a3a10;box-shadow:0 3px 0 #f0c88a';
-    d.innerHTML='<div style="font:900 16px var(--b);margin-bottom:3px">🏬 '+nm+' 오픈!</div>'+STK[STG]+'라 손님이 훨씬 많아요. 지금 직원은 <b>'+n+'명</b>뿐 — 채용하면 응대가 빨라져요.'
-      +'<div style="display:flex;gap:8px;margin-top:9px"><button id="v336nbHire" style="flex:2;min-height:44px;border:0;border-radius:12px;background:linear-gradient(#7bea62,#2fa36a);color:#fff;font:900 14.5px var(--b)">🧑‍💼 직원 채용하기</button>'
+    d.innerHTML='<div style="font:900 16px var(--b);margin-bottom:3px">🏬 '+nm+' 오픈!</div>'+STK[STG]+' — 손님이 훨씬 많아요. 지금 직원은 <b>'+n+'명</b>뿐 — 채용하면 응대가 빨라져요.'
+      +(money<hc?'<div style="margin-top:6px;color:#b0452a">채용비 약 $'+hc+' — $'+(hc-Math.floor(money))+' 더 모으면 뽑을 수 있어요</div>':'')+'<div style="display:flex;gap:8px;margin-top:9px"><button id="v336nbHire" style="flex:2;min-height:44px;border:0;border-radius:12px;background:'+(money<hc?'linear-gradient(#c9c2b4,#a89f8e)':'linear-gradient(#7bea62,#2fa36a)')+';color:#fff;font:900 14.5px var(--b)">🧑‍💼 직원 채용하기</button>'
       +'<button id="v336nbX" style="flex:1;min-height:44px;border:0;border-radius:12px;background:#f1ece2;color:#6a5a40;font:900 13px var(--b)">나중에</button></div>';
-    const box=mb.querySelector('.v262hub,.hub')||mb; box.insertBefore(d,box.firstChild);
+    { const hd=mb.firstElementChild; mb.insertBefore(d,hd?hd.nextSibling:null); }   /* GPT 60차: 허브 제목 바로 아래(무료 상자·별 조건보다 위) */
     const done=()=>{ S.v336nb=null; try{ save(); }catch(_){} d.remove(); clearInterval(iv); };
     $('v336nbHire').onclick=function(e){ e.stopPropagation(); done(); try{ openCrew(); }catch(_){} };
     $('v336nbX').onclick=function(e){ e.stopPropagation(); done(); };
