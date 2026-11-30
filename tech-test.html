@@ -5402,7 +5402,9 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
         if(cv){ job=cv; csJob=true; }
         else job=custs.find(c=>((c.type==='pick'&&c.st==='wait')||(s.crew.lv>=2&&(c.type==='buy'||c.type==='tour')&&c.st==='want'))&&!c.claim); }
       else { const dj=custs.find(c=>c.type==='fix'&&c.st==='wait'&&c.diag&&!c.want&&c.spot!==GSPOT&&!c.claim&&c.mine!==1&&!(c.noSt>time)&&(s.crew.lv>=2||c.patMax-c.pat>4));
-        job=dj||custs.find(c=>c.type==='fix'&&c.st==='wait'&&c.want&&c.spot!==GSPOT&&!c.claim&&c.mine!==1&&!(c.noSt>time)&&(c.mine===0||c.patMax-c.pat>4)&&partAvail(c.want)>0); dxJob=!!dj; }
+        job=dj||custs.find(c=>c.type==='fix'&&c.st==='wait'&&c.want&&c.spot!==GSPOT&&!c.claim&&c.mine!==1&&!(c.noSt>time)&&(c.mine===0||c.patMax-c.pat>4)&&partAvail(c.want)>0); dxJob=!!dj;
+        /* v3.36 (사용자 영상 피드백 '직원들이 가만히 서 있다'): 수리 손님이 없으면 수리 담당도 픽업 손님 배달을 돕는다(러너와 같은 가져다주기 흐름) */
+        if(!job&&!custs.some(c=>c.type==='fix'&&(c.st==='wait'||c.st==='want')&&!c.claim)) job=custs.find(c=>c.type==='pick'&&c.st==='wait'&&c.want&&!c.claim&&(typeof srcOf!=='function'||srcOf(c.want))); }
       if(job){ job.claim=s; s.job=job; if(dxJob){ s.state='dx'; s.wp=[custSpot(s,job)]; } else if(csJob){ s.state='cs'; s.wp=[custSpot(s,job)]; } else { const src=srcOf(job.want); s.state='fetch'; s.wp=[new THREE.Vector3(src.x,0,src.z+0.9)]; } } else { const h=s.home||HOME[s.kind]; s.wp=[new THREE.Vector3(h[0],0,h[1])]; walkTo(s,dt,2.4); } }
     else if(s.state==='dx'){ const c=s.job; if(!custs.includes(c)||c.st!=='wait'||!c.diag||c.want){ if(c) c.claim=null; s.state='idle'; s.job=null; } else if(walkTo(s,dt,SP)){ s.state='dxw'; s.t=0; s.face=Math.atan2(c.pos.x-s.pos.x,c.pos.z-s.pos.z); } }
     else if(s.state==='dxw'){ const c=s.job; if(!custs.includes(c)||c.st!=='wait'||c.want){ if(c) c.claim=null; s.state='idle'; s.job=null; } else { s.t+=dt; if(Math.random()<dt*3) sparkle(c.pos.x,1.6,c.pos.z,'#7bea62');
@@ -9494,7 +9496,7 @@ function v266HubHTML(){
     h+='<div class="hubYest">어제 평가 · 쇼핑 '+(L.shop?L.shop.g:'-')+' · 수리실 '+(L.rep?L.rep.g:'-')+' · 비즈니스 '+(L.biz?L.biz.g:'-')+'</div>';
   }
   h+='</details>';
-  h+='<div class="hubFoot"><div class="hubFootLbl">DAY '+day+' · 목표 '+v266Usd(goal)+' · 최소 평점 '+min.toFixed(1)+'</div><button class="hubCta" id="v262Go">영업 시작</button></div>';
+  h+='<div class="hubFoot"><div class="hubFootLbl"'+((typeof V335!=='undefined'&&V335)?' style="display:none"':'')+'>DAY '+day+' · 목표 '+v266Usd(goal)+' · 최소 평점 '+min.toFixed(1)+'</div><button class="hubCta" id="v262Go">영업 시작</button></div>';
   return h;
 }
 v262HubHTML=v266HubHTML;
@@ -10356,7 +10358,7 @@ try{
      목표를 맞춰 매출/목표가 D21 0.87 · D22 0.92 · D23 0.75 근처로 이어진다.
      법인 손님이 하루 매출의 58~74%를 차지해 같은 날·같은 시드도 2~3배 흔들리고(같은 시드 재실행 57,021 vs 66,097),
      법인 단가가 baseGoal×6%(최대 문항 pay)라 목표를 내려도 비율이 크게 좋아지지 않는다. */
-  var V301_G=[280,450,500,560,1640,1910,2660,1900,4850,5830,6270,9700,11400,11860,12300,21500,32200,30000,19000,23000,47000,51000,44000];   /* v3.36 루틴(GPT 47차): DAY5 부산 첫날 1490→1640(+10%), 반복 측정 중앙값 2.09/1.72로 너무 쉬움. DAY8(부산 마지막 날, 서울 해금 직전) 2340→2100→1900(GPT 54차: 위기 타임 후에도 통과 2/6). DAY9 서울 첫날 5390→4850(GPT 56차: GAP12 통과 2/5): GAP8 ×5 중앙값 1.08·통과 4/5, GAP12 ×5 중앙값 0.70·통과 0/5 */
+  var V301_G=[280,450,500,560,1640,1910,2660,1900,4370,5830,6270,9700,11400,11860,12300,21500,32200,30000,19000,23000,47000,51000,44000];   /* v3.36 루틴(GPT 47차): DAY5 부산 첫날 1490→1640(+10%), 반복 측정 중앙값 2.09/1.72로 너무 쉬움. DAY8(부산 마지막 날, 서울 해금 직전) 2340→2100→1900(GPT 54차: 위기 타임 후에도 통과 2/6). DAY9 서울 첫날 5390→4850→4370(GPT 56·62차: 실제 직원 4명 Lv1 기준 GAP12 통과 0/5): GAP8 ×5 중앙값 1.08·통과 4/5, GAP12 ×5 중앙값 0.70·통과 0/5 */
   for(var _g1=0;_g1<V301_G.length;_g1++){ if(DAYS[_g1]) DAYS[_g1].goal=V301_G[_g1]; }
   /* v3.15c: GPT 교차 QA — 날짜별 3~5회 시뮬(능숙·무과금·GAP 8) 중앙값 매출/목표가 인천 0.99 · 뉴욕 0.63 · 본사 0.70이라
      지점 안의 날짜별 모양은 그대로 두고 지점 단위로 낮춰 1.2 근처에 맞춘다(DAY 12~23). 대구·부산·서울(1.2~1.6)은 유지.
