@@ -3897,6 +3897,7 @@ function COST_DAY(t){ return Math.max(5,Math.round((COST[t]||20)*mktRate(t,S.day
 const PROMOS={norm:{n:'⚖️ 정가 판매',d:'기본 가격 · 기본 회전'},sale:{n:'🔥 20% 메가 세일',d:'단가 -15% · 손님 +40%'},vip:{n:'💎 VIP 프리미엄',d:'단가 +25% · 인내심 -20%'}};
 
 /* ---- customers ---- */
+function v336NewBranchDay(){ try{ return [8,11,15,19].indexOf(S.day|0)>=0; }catch(e){ return false; } }
 const custs=[]; const TYPEW={pick:3,buy:3,fix:3,sw:2,ret:1.2,tour:2,corp:1.4,esc:1};
 try{ if(window.LD) LD.set(82,'손님 맞을 준비'); }catch(e){}
 const TP=c=>c.tough?'까다로운 · ':'';
@@ -3945,7 +3946,8 @@ function spawnCust(){ if(dayState!=='run') return; try{ if(typeof V287!=='undefi
   if(type==='esc'){ c.eq=pickQ(ESCQ); c.pat=c.patMax=24; }
   if(type==='ret'){ const r=Math.random(), early=S.day<7; c.sub=early?(r<0.45?'trade':r<0.8?'lost':'gift'):(r<0.25?'trade':r<0.45?'lost':r<0.6?'gift':''); const QS={trade:TRADEQ,lost:LOSTQ,gift:GIFTQ}[c.sub]||RETQ; c.rq=QS[Math.floor(Math.random()*QS.length)]; c.want=(typeof v278Want==='function')?v278Want():'pwl'[Math.floor(Math.random()*3)]; }
   if(type==='buy'){ const BQ=pickBuyQ(); c.bq=BQ.q; c.bqC=BQ.combo; }
-  if(leadOn('sales')){ c.patMax=Math.round(c.patMax*1.08); c.pat=c.patMax; }   /* v2.82: 세일즈 리드 — 손님 인내심 +8% */
+  if(leadOn('sales')){ c.patMax=Math.round(c.patMax*1.08); c.pat=c.patMax; }
+  if(v336NewBranchDay()){ c.patMax=Math.round(c.patMax*((window.__T&&window.__NBPAT!=null)?window.__NBPAT:1.2)); c.pat=c.patMax; }   /* v3.36 루틴(GPT 61차): 새 지점 첫날 적응 보너스 — 손님 인내심 ×1.2(서울·인천·뉴욕·본사 첫날만) */   /* v2.82: 세일즈 리드 — 손님 인내심 +8% */
   if(dayEv==='rain'){ c.pat=c.patMax=Math.round(c.patMax*1.4); } if(S.mercyD===S.day){ c.pat=c.patMax=Math.round(c.patMax*1.15); } if(S.promo==='vip'){ c.pat=c.patMax=Math.max(10,Math.round(c.patMax*0.8)); } if(S.up.chk){ c.pat=c.patMax=c.patMax*(1+0.08*S.up.chk); }
   /* v2.3: 특수 손님 3종 (⏰ 급한 / 📖 설명 원하는 / 🔥 에스컬레이션) — 외형·연령은 건드리지 않고 말풍선으로만 구분 */
   const spCh=Math.min(0.30,0.12+0.012*Math.max(0,S.day-1));
@@ -5918,6 +5920,7 @@ try{ setTimeout(v316AutoGo,1500); }catch(e){}
   setInterval(function(){ try{
     if(typeof dayState==='undefined'||dayState!=='pre') { if(window.__v319hold&&dayState==='run'){ window.__v319hold=0; try{ sessionStorage.removeItem('v319hold'); }catch(_){} } return; }
     if(window.__v319hold||document.body.classList.contains('title')||document.body.classList.contains('rep')||document.body.classList.contains('biz')) return;
+    try{ if(S.v336nb!=null&&S.v336nb===STG) return; }catch(_){}   /* v3.36: 새 지점 첫 입장 채용 안내가 남아 있으면 허브 자동 진행을 멈춘다 */
     /* v3.30: 사용자 피드백 '누르지도 않았는데 혼자 클릭돼서 영업이 시작된다' — 게임을 켤 때(타이틀 → 영업 전)는 자동으로 누르지 않는다.
        정산 화면에서 사용자가 직접 [▶ 다음 영업]을 누른 경우(20초 안)에만 다음 날 준비 화면을 넘긴다. 출석 보상(attGo)은 항상 직접 받는다. */
     var _arm=0; try{ var _t=+(sessionStorage.getItem('v316auto')||0); _arm=_t&&Date.now()-_t<20000; }catch(_){} if(!_arm) return;
@@ -8682,6 +8685,10 @@ function v291NextBranchHTML(){
         '<button data-v291="floor" class="hubPrep" style="all:unset;box-sizing:border-box;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 4px;padding:9px 6px;border-radius:12px;line-height:1.25;text-align:center;background:linear-gradient(#5fdcc0,#12a08a);box-shadow:0 3px 0 #0a7a68;color:#fff;font:900 12.5px var(--b);cursor:pointer">'+(okF?'✅ 층 완공 완료':'🏗️ 층 완공하러 가기')+'</button>'+
         '<button data-v291="star" class="hubPrep" style="all:unset;box-sizing:border-box;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 4px;padding:9px 6px;border-radius:12px;line-height:1.25;text-align:center;background:linear-gradient(#ffcf4d,#f0a51a);box-shadow:0 3px 0 #b87a00;color:#3a2200;font:900 12.5px var(--b);cursor:pointer">'+(okS?'⭐ 별 조건 완료':'⭐ 별 더 받기 (다시 도전)')+'</button>'+
       '</div></div>';
+    /* v3.36 루틴(GPT 61차 디자인): 허브 간소화 — 다음 지점·별·완공 조건을 한 줄로 접고, 누르면 펼침 */
+    if(typeof V335!=='undefined'&&V335){ var body=h.slice(h.indexOf('</div>')+6);
+      h='<details class="v336nx" style="text-align:left;margin:0 0 7px"><summary style="list-style:none;cursor:pointer;background:#fffaf0;border:1px solid #eadfc8;border-radius:12px;padding:9px 11px;font:900 12.5px var(--b);color:#6a5020;display:flex;justify-content:space-between;gap:6px">'
+        +'<span>🔓 다음: '+hesc(STS[st+1]||nx)+'</span><span style="color:'+(done?'#1a7a56':'#7a5a10')+'">⭐'+have+'/'+need+' · 🏗️'+fd+'/'+fn+'층 ▾</span></summary>'+body+'</details>'; }
     return h;
   }catch(e){ return ''; }
 }
@@ -13032,7 +13039,7 @@ function startDayModal(){ if(!FTSKIP&&(S.att||{}).d!==today()&&!(typeof v291Hold
   openModal('<h2>'+STI[STG]+' '+TS.name+' · DAY '+(S.day+1)+'</h2><p style="margin-top:-4px"><b>STAGE '+(STG+1)+' '+STK[STG]+' · '+cfg.title+'</b><br>'+cfg.tip+'</p>'+(SEASON?'<div class="evc" style="background:linear-gradient(#2a2a2a,#111);border-color:#ffd23f"><b style="color:#ffd23f">'+(SEASON==='bf'?'🖤 블랙프라이데이 주간':'🎄 크리스마스 시즌')+'</b><small style="color:#eee">'+(SEASON==='bf'?'11월 한정 · 손님이 10% 더 와요':'12월 한정 · 매장에 눈이 내려요')+'</small></div>':'')+(dayEv?'<div class="evc"><b>오늘의 이벤트 · '+EVT[dayEv][0]+'</b><small>'+EVT[dayEv][1]+'</small></div>':'')+v278PreHTML()+'<div class="dstat"><span>목표 매출</span><b>$'+cfg.goal+'</b></div><div class="dstat"><span>최소 평점</span><b>★ '+(cfg.min+(dayEv==='review'?0.2:0)).toFixed(1)+'</b></div><div class="dstat"><span>영업 시간</span><b>'+Math.floor(cfg.dur/60)+'분 '+(cfg.dur%60)+'초</b></div>'+'<div class="dstat"><span>내 직급 · 리더십</span><b>'+myRankName()+' · '+Math.round(S.myScore||0)+'점'+(S.myWarn?' · 경고 '+S.myWarn+'회':'')+'</b></div>'+'<div class="dstat"><span>마지막 저장</span><b>'+saveAgo()+'</b></div>'+(RENT[STG]?'<div class="dstat"><span>임대료 (영업 종료 시)</span><b>-$'+RENT[STG]+'</b></div>':'')+'<div class="dstat no"><span>민원 3건이면</span><b>영업 정지(실패)</b></div>'+lvPreHTML()+'<button id="dayGo">영업 시작!</button>'+mktStratHTML()+lvPreBtn()+'<div style="display:flex;gap:8px"><button class="gray" id="dCrew" style="background:linear-gradient(#b07aff,#7a4ad6);box-shadow:0 4px 0 #4a2a9a">직원 관리</button><button class="gray" id="dUpg">업그레이드</button><button id="dMap" style="width:64px;flex:none;background:linear-gradient(#5aa8ff,#2f6fd8);box-shadow:0 4px 0 #1c3f9a">🗺️</button></div>');
   $('dCrew').onclick=()=>{ window.__rts=1; openCrew(); }; lvPreBind();
   $('dUpg').onclick=()=>{ window.__rts=1; openUp(); }; $('dMap').onclick=()=>{ window.__rts=1; snd('ui',0.4); openWorld(); };
-  $('dayGo').onclick=()=>{ if(dayState==='run'){ V265.guard.begin++; return; } /* v2.65: 영업 중에 시작 버튼이 또 눌려 하루 기록이 초기화되는 것 방지 */ $('modal').classList.remove('on'); initAudio(); useResetDay(); try{ dfix.rev=0; dfix.n=0; dfix.log=[]; }catch(e){} try{ var _v291=v291S(); if(_v291) _v291.lowWarn={}; }catch(e){} dayState='run'; dayT=cfg.dur; dayRev=0; dayComp=0; try{ crReset(); }catch(e){} dayCompTypes={}; dayRevs=[]; dayNps=[]; dayWalk=0; clsDone=false; taaPlan(); hubDayStart(); S.mid=1; dayCash0=Math.floor(money); dayFloor0=cashVal; dayOrd=0; dayColl=0; if(S.day>=1&&!S.tipInv){ S.tipInv=1; setTimeout(()=>toast('📦 재고 부족? [재고]에서 발주 → 박스를 선반으로',4),2600); } spawnT=(S.day===0?0.8:0.3); /* v3.13: 첫날 첫 손님을 바로(0.8초) — 카메라가 입구를 비추는 동안 들어온다 */ if(S.day===0){ try{ focusP.set(-0.6,0,4.5); focusT=2.2; }catch(_){} } v295DayBanner(S.day+1,cfg.title,cfg.tip); lpDayStart(); snd('level_up',0.4,1.2); if(cfg.open==='repair'){ focusP.set(6.9,0,-3.2); focusT=1.6; popIn(REPG); } if(cfg.open==='support'){ focusP.set(2.6,0,-6.6); focusT=1.6; popIn(SUPG); } try{ v275DayBegin(); }catch(e){} try{ v278DayBegin(); }catch(e){} }; }
+  $('dayGo').onclick=()=>{ if(dayState==='run'){ V265.guard.begin++; return; } /* v2.65: 영업 중에 시작 버튼이 또 눌려 하루 기록이 초기화되는 것 방지 */ $('modal').classList.remove('on'); initAudio(); useResetDay(); try{ dfix.rev=0; dfix.n=0; dfix.log=[]; }catch(e){} try{ var _v291=v291S(); if(_v291) _v291.lowWarn={}; }catch(e){} dayState='run'; dayT=cfg.dur; dayRev=0; dayComp=0; try{ crReset(); }catch(e){} try{ if(v336NewBranchDay()) setTimeout(()=>toast('🌱 새 지점 적응 보너스 — 오늘은 손님이 20% 더 기다려줘요',3.5),900); }catch(e){} dayCompTypes={}; dayRevs=[]; dayNps=[]; dayWalk=0; clsDone=false; taaPlan(); hubDayStart(); S.mid=1; dayCash0=Math.floor(money); dayFloor0=cashVal; dayOrd=0; dayColl=0; if(S.day>=1&&!S.tipInv){ S.tipInv=1; setTimeout(()=>toast('📦 재고 부족? [재고]에서 발주 → 박스를 선반으로',4),2600); } spawnT=(S.day===0?0.8:0.3); /* v3.13: 첫날 첫 손님을 바로(0.8초) — 카메라가 입구를 비추는 동안 들어온다 */ if(S.day===0){ try{ focusP.set(-0.6,0,4.5); focusT=2.2; }catch(_){} } v295DayBanner(S.day+1,cfg.title,cfg.tip); lpDayStart(); snd('level_up',0.4,1.2); if(cfg.open==='repair'){ focusP.set(6.9,0,-3.2); focusT=1.6; popIn(REPG); } if(cfg.open==='support'){ focusP.set(2.6,0,-6.6); focusT=1.6; popIn(SUPG); } try{ v275DayBegin(); }catch(e){} try{ v278DayBegin(); }catch(e){} }; }
 /* v3.36 루틴(GPT 52·53차): 민원 위기 타임 — 민원 3건이면 바로 끝내지 않고 하루 1번 12초 회복 기회. 플레이어가 직접 정확히 2명 응대하면 민원 -1.0(→2.0)으로 계속 영업 */
 const CR={on:0,t:0,n:0,used:0,warned:0};
 function crReset(){ CR.on=0; CR.t=0; CR.n=0; CR.used=0; CR.warned=0; crPaint(); }
@@ -15496,6 +15503,8 @@ function v286TutMount(){
     d.id='v286Tut'; d.className='v286tut';
     d.innerHTML='<b>🎁 조각은 상자에서 나와요</b><small>무료 일반 상자를 열어 조각을 직접 확인해 보세요 · 2시간마다 1회 무료</small>'+
       '<button id="v286TutGo">🎁 무료 상자 열기</button>';
+    if(typeof V335!=='undefined'&&V335){ d.style.cssText='padding:0!important;background:none!important;border:0!important;box-shadow:none!important;margin:0 0 8px!important';   /* v3.36 GPT 61차: 무료 상자 안내를 버튼 한 줄로 축소 */
+      d.innerHTML='<button id="v286TutGo" style="width:100%;min-height:40px;border:1.5px solid #9fdcc8;border-radius:12px;background:#f2fbf7;color:#2f7f6c;font:900 13.5px var(--b);white-space:nowrap;box-shadow:none">🎁 무료 상자 열기 <span style="font-weight:700;opacity:.75">· 2시간마다 1회</span></button>'; }
     /* v2.86: 준비창 맨 위에 붙여 스크롤 없이 바로 보이게 */
     mb.insertBefore(d, mb.firstChild);
     var b=$('v286TutGo');
