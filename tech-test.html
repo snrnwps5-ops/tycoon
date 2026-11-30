@@ -2285,8 +2285,10 @@ setInterval(function(){ try{ if(typeof cam==='undefined'||!staff.some(s=>s.badge
     staff.forEach(s=>{ if(s.el&&s.el.offsetParent){ const r=s.el.getBoundingClientRect(); if(r.width>2){ r.__own=s; rs.push(r); } } });
     const W=(typeof VW!=='undefined'&&VW)||innerWidth, H=(typeof VH!=='undefined'&&VH)||innerHeight, v=new THREE.Vector3(); let hid=0;
     staff.forEach(s=>{ const m=s.badge; if(!m) return; v.set(0,m.position.y,0); s.ch.g.localToWorld(v); v.project(cam); const x=(v.x+1)/2*W, y=(1-v.y)/2*H, R=12;
-      const hit=rs.some(r=>r.__own!==s&&x+R>r.left-3&&x-R<r.right+3&&y+R>r.top-3&&y-R<r.bottom+3); m.visible=!hit; if(hit) hid++; });
-    V336BD.n++; V336BD.hid=hid; }catch(e){} },300);
+      const hit=rs.some(r=>r.__own!==s&&x+R>r.left-3&&x-R<r.right+3&&y+R>r.top-3&&y-R<r.bottom+3);
+      /* GPT 57차: 깜빡임 방지 — 상태가 0.2초 이상 유지될 때만 숨김/복귀, 0.15초 페이드 */ const now=performance.now(); if(hit!==m.__want){ m.__want=hit; m.__since=now; } if(now-(m.__since||0)>=200) m.__hide=hit; if(m.__hide) hid++; });
+    V336BD.n++; V336BD.hid=hid; }catch(e){} },100);
+(function fadeLoop(){ try{ let last=performance.now(); setInterval(function(){ const now=performance.now(), dt=(now-last)/1000; last=now; staff.forEach(s=>{ const m=s.badge; if(!m) return; const tgt=m.__hide?0:1, o=m.material.opacity; if(o!==tgt){ const st=dt/0.15; m.material.opacity=tgt>o?Math.min(tgt,o+st):Math.max(tgt,o-st); } m.visible=m.material.opacity>0.01; }); },33); }catch(e){} })();
 function v336BadgeAll(popCrew){ try{ staff.forEach(s=>v336Badge(s,popCrew&&s.crew===popCrew)); }catch(e){} }
 (function(){ const _f=addStaff; addStaff=function(k,c){ const r=_f(k,c); try{ v336Badge(staff.find(x=>x.crew===c)); }catch(e){} return r; }; })();   /* 나중에 고용한 직원도 배지 */
 S.crew.forEach(c=>addStaff(c.role,c)); try{ v336BadgeAll(); }catch(e){}
