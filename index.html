@@ -15663,17 +15663,22 @@ var V287=(function(){
   function curCount(){ return cur()>0?crew(cur()).length:0; }
   function payMul(){ return 1+0.02*Math.min(6,curCount()); }
   function spawnMul(){ return 1+0.06*Math.min(5,curCount()); }
+  var F0={day:-1,rev:0,t:0,last:null,bgLast:0};
   function bgTick(dt){
     try{
       if(typeof dayState==='undefined'||dayState!=='run'||!isFinite(dt)||dt<=0) return;
       var my=cur(), b=B(), any=0;
+      /* v3.36 (사용자 영상·GPT 63차 P0): 1층을 떠나 있으면 1층 매출이 공식값(실측의 약 1/6)으로 떨어지던 문제 —
+         1층에 있는 동안의 실제 초당 매출을 재 두었다가, 다른 층에 있을 땐 그 85%(사장 부재분 제외)를 1층 몫으로 쌓는다 */
+      if(F0.day!==S.day){ F0.day=S.day; F0.rev=0; F0.t=0; F0.last=null; }
+      if(my===0){ if(F0.last!=null) F0.rev+=Math.max(0,dayRev-F0.last-F0.bgLast); F0.last=dayRev; F0.t+=dt; F0.bgLast=0; } else F0.last=null;
       for(var i=0;i<nF();i++){
         if(i===my||!open(i)) continue;
-        var r=rate(i); if(r<=0) continue;
+        var r=rate(i); if(i===0&&F0.t>=15) r=Math.max(r,F0.rev/F0.t*0.85); if(r<=0) continue;
         var add=r*dt; BG+=add; b.td[i]=(b.td[i]||0)+add; any=1;
       }
       if(!any) return;
-      if(BG>=1){ var g=Math.floor(BG); BG-=g; money+=g; dayRev+=g; try{ S.stats.earn=(S.stats.earn||0)+g; }catch(e){} }
+      if(BG>=1){ var g=Math.floor(BG); BG-=g; money+=g; dayRev+=g; if(my===0) F0.bgLast=(F0.bgLast||0)+g; try{ S.stats.earn=(S.stats.earn||0)+g; }catch(e){} }
     }catch(e){}
   }
   /* ---------- 층 이동 ---------- */
