@@ -5452,7 +5452,12 @@ function srcOf(t){ return SRC.find(s=>s.t===t); }
 /* v2.3: 재고 이중 차감 방지 — 직원이 들고 있던 박스를 진열대(가득이면 창고)로 즉시 환원 */
 function returnStackItem(t){ if(!t) return false; const src=srcOf(t); if(src&&src.n<src.max){ src.n++; layoutSrc(src); return true; } S.inv[t]=(S.inv[t]||0)+1; return true; }
 function refundStack(s){ if(!s||!s.stack||!s.stack.length) return 0; let n=0; while(s.stack.length){ returnStackItem(s.stack.pop()); n++; } return n; }
-function cancelStaffFor(c){ if(!c) return 0; let n=0; staff.forEach(s=>{ if(s.job!==c) return; n+=refundStack(s); s.state='idle'; s.job=null; const h=s.home||HOME[s.kind]; s.wp=[new THREE.Vector3(h[0],0,h[1])]; }); if(c.claim&&c.claim!==player) c.claim=null; if(n) floatText(new THREE.Vector3(c.pos.x,2.2,c.pos.z),'직원 박스 반환','say'); return n; }
+/* v3.36 (사용자 영상 피드백): 한가한 직원이 한 점에 서 있거나 서로 겹쳐 보이던 문제 — 자기 자리 주변 1m 안에서 4~7초마다 천천히 자리를 옮기고, 같은 자리 직원끼리는 서로 비켜 선다 */
+function v336IdlePt(s,dt){ const h=s.home||HOME[s.kind]; s.idleT=(s.idleT==null?Math.random()*3:s.idleT)-dt;
+  if(s.idleT<=0||!s.idleP){ s.idleT=4+Math.random()*3; const a=Math.random()*Math.PI*2, r=0.35+Math.random()*0.65; s.idleP=[h[0]+Math.cos(a)*r,h[1]+Math.sin(a)*r]; }
+  try{ staff.forEach(o=>{ if(o===s||!o.pos) return; const dx=s.idleP[0]-o.pos.x, dz=s.idleP[1]-o.pos.z, d=Math.hypot(dx,dz); if(d<0.8){ const k=(0.8-d)/(d||0.01); s.idleP[0]+=dx*k; s.idleP[1]+=dz*k; } }); }catch(e){}
+  return s.idleP; }
+function cancelStaffFor(c){ if(!c) return 0; let n=0; staff.forEach(s=>{ if(s.job!==c) return; n+=refundStack(s); s.state='idle'; s.job=null; const h=v336IdlePt(s,dt); s.wp=[new THREE.Vector3(h[0],0,h[1])]; }); if(c.claim&&c.claim!==player) c.claim=null; if(n) floatText(new THREE.Vector3(c.pos.x,2.2,c.pos.z),'직원 박스 반환','say'); return n; }
 function guide(){ const waiting=custs.filter(c=>!c.fl&&(c.st==='wait'||c.st==='want'));
   for(const c of custs){ if(c.fl) continue; if(c.st==='xfer') return [c.pos.x,c.pos.z,'손님 옆에 서서 데이터를 옮겨줘요']; if(c.st==='wait'&&c.walkin===1&&c.spot===GSPOT) return [c.pos.x,c.pos.z-0.6,'입구 안내대에서 예약 없는 손님을 안내해요']; if(c.st==='wait'&&c.type==='ret') return [c.pos.x,c.pos.z,'반품 문의 손님을 응대해요']; if(c.st==='wait'&&c.type==='esc'&&!c.claim) return [c.pos.x,c.pos.z,'항의 손님! 먼저 응대해요']; if(c.st==='wait'&&(c.type==='corp'||(c.type==='tour'&&!c.want))&&!c.claim) return [c.pos.x,c.pos.z,c.type==='corp'?'법인 고객을 응대해요':'외국인 손님을 응대해요']; }
   for(const c of waiting){ if(c.type==='sw'||(c.type==='buy'&&!c.want)||(c.type==='fix'&&c.diag&&!c.want)) return [c.pos.x,c.pos.z,c.type==='fix'?'손님 옆에 가서 고장 원인을 진단해요':'손님 옆에 가서 상담해요']; }
@@ -6894,9 +6899,9 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
     if(s.kind==='greet'||s.kind==='spec'||s.kind==='mgr'){
       if(s.state==='idle'){ let job=null;
         if(s.kind==='greet') job=GSPOT.occ&&GSPOT.occ.st==='wait'&&!GSPOT.occ.claim?GSPOT.occ:null;
-        if(s.kind==='spec') job=custs.find(c=>c.st==='wait'&&!c.claim&&(c.type==='sw'||(c.type==='buy'&&!c.want)||(c.type==='tour'&&!c.want))&&Math.hypot(player.pos.x-c.pos.x,player.pos.z-c.pos.z)>2.2);
+        if(s.kind==='spec') job=custs.find(c=>c.st==='wait'&&!c.claim&&(c.type==='sw'||(c.type==='buy'&&!c.want)||(c.type==='tour'&&!c.want))&&(Math.hypot(player.pos.x-c.pos.x,player.pos.z-c.pos.z)>2.2||c.patMax-c.pat>6));   /* v3.36: 플레이어 근처 손님도 6초 넘게 기다리면 직원이 받는다(플레이어가 서 있기만 하면 직원이 손 놓던 문제) */
         if(s.kind==='mgr') job=custs.find(c=>(c.type==='esc'||c.spType==='esc')&&!c.spDone&&(c.st==='wait'||c.st==='mgrwait')&&!c.claim);
-        if(job){ job.claim=s; s.job=job; s.state='go'; s.wp=[custSpot(s,job)]; } else { const h=s.home||HOME[s.kind]; s.wp=[new THREE.Vector3(h[0],0,h[1])]; walkTo(s,dt,2.2); } }
+        if(job){ job.claim=s; s.job=job; s.state='go'; s.wp=[custSpot(s,job)]; } else { const h=v336IdlePt(s,dt); s.wp=[new THREE.Vector3(h[0],0,h[1])]; walkTo(s,dt,2.2); } }
       else if(s.state==='go'){ const c=s.job; if(!custs.includes(c)||c.st==='leave'){ s.state='idle'; s.job=null; } else if(walkTo(s,dt,SP)){ s.state='work'; s.t=0; s.face=Math.atan2(c.pos.x-s.pos.x,c.pos.z-s.pos.z); c.st=c.st==='mgrwait'?'mgrwait':'consult'; } }
       else if(s.state==='work'){ const c=s.job; s.t+=dt; if(Math.random()<dt*3) sparkle(c.pos.x,1.8,c.pos.z,ROLES[s.kind].c); if(!custs.includes(c)||c.st==='leave'){ s.state='idle'; s.job=null; }
         else if(s.t>2.2/s.crew.spd){ const ok=Math.random()<ACC; s.state='idle'; s.job=null; c.claim=null;
@@ -6909,14 +6914,14 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
     if(s.state==='idle'){ let job=null, dxJob=false, csJob=false;
       if(s.kind==='runner'){
         /* v2.2: 교육(Lv2+) 받은 재고 담당은 구입·투어 상담 대기 손님을 스스로 맡아 상담해요 */
-        const cv=(s.crew.lv>=2)?custs.find(c=>(c.type==='buy'||c.type==='tour')&&c.st==='wait'&&!c.want&&!c.claim&&(!c.csFail||c.csFail<time)&&(c.patMax-c.pat>3)&&Math.hypot(player.pos.x-c.pos.x,player.pos.z-c.pos.z)>1.6):null;
+        const cv=(s.crew.lv>=2)?custs.find(c=>(c.type==='buy'||c.type==='tour')&&c.st==='wait'&&!c.want&&!c.claim&&(!c.csFail||c.csFail<time)&&(c.patMax-c.pat>3)&&(Math.hypot(player.pos.x-c.pos.x,player.pos.z-c.pos.z)>1.6||c.patMax-c.pat>6)):null;
         if(cv){ job=cv; csJob=true; }
         else job=custs.find(c=>((c.type==='pick'&&c.st==='wait')||(s.crew.lv>=2&&(c.type==='buy'||c.type==='tour')&&c.st==='want'))&&!c.claim); }
       else { const dj=custs.find(c=>c.type==='fix'&&c.st==='wait'&&c.diag&&!c.want&&c.spot!==GSPOT&&!c.claim&&c.mine!==1&&!(c.noSt>time)&&(s.crew.lv>=2||c.patMax-c.pat>4));
         job=dj||custs.find(c=>c.type==='fix'&&c.st==='wait'&&c.want&&c.spot!==GSPOT&&!c.claim&&c.mine!==1&&!(c.noSt>time)&&(c.mine===0||c.patMax-c.pat>4)&&partAvail(c.want)>0); dxJob=!!dj;
         /* v3.36 (사용자 영상 피드백 '직원들이 가만히 서 있다'): 수리 손님이 없으면 수리 담당도 픽업 손님 배달을 돕는다(러너와 같은 가져다주기 흐름) */
         if(!job&&!custs.some(c=>c.type==='fix'&&(c.st==='wait'||c.st==='want')&&!c.claim)) job=custs.find(c=>c.type==='pick'&&c.st==='wait'&&c.want&&!c.claim&&(typeof srcOf!=='function'||srcOf(c.want))); }
-      if(job){ job.claim=s; s.job=job; if(dxJob){ s.state='dx'; s.wp=[custSpot(s,job)]; } else if(csJob){ s.state='cs'; s.wp=[custSpot(s,job)]; } else { const src=srcOf(job.want); s.state='fetch'; s.wp=[new THREE.Vector3(src.x,0,src.z+0.9)]; } } else { const h=s.home||HOME[s.kind]; s.wp=[new THREE.Vector3(h[0],0,h[1])]; walkTo(s,dt,2.4); } }
+      if(job){ job.claim=s; s.job=job; if(dxJob){ s.state='dx'; s.wp=[custSpot(s,job)]; } else if(csJob){ s.state='cs'; s.wp=[custSpot(s,job)]; } else { const src=srcOf(job.want); s.state='fetch'; s.wp=[new THREE.Vector3(src.x,0,src.z+0.9)]; } } else { const h=v336IdlePt(s,dt); s.wp=[new THREE.Vector3(h[0],0,h[1])]; walkTo(s,dt,2.4); } }
     else if(s.state==='dx'){ const c=s.job; if(!custs.includes(c)||c.st!=='wait'||!c.diag||c.want){ if(c) c.claim=null; s.state='idle'; s.job=null; } else if(walkTo(s,dt,SP)){ s.state='dxw'; s.t=0; s.face=Math.atan2(c.pos.x-s.pos.x,c.pos.z-s.pos.z); } }
     else if(s.state==='dxw'){ const c=s.job; if(!custs.includes(c)||c.st!=='wait'||c.want){ if(c) c.claim=null; s.state='idle'; s.job=null; } else { s.t+=dt; if(Math.random()<dt*3) sparkle(c.pos.x,1.6,c.pos.z,'#7bea62');
         if(s.t>2.0/s.crew.spd){ s.state='idle'; s.job=null; c.claim=null;
