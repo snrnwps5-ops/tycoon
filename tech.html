@@ -4003,7 +4003,7 @@ function custLeave(c,ok,pay){ try{ if(c.ch&&!c.softLeave&&!ok&&!c.quiet) c.ch.sa
   c.wp=[new THREE.Vector3(c.pos.x,0,Math.max(c.pos.z,2.0)),new THREE.Vector3(0,0,4.6),new THREE.Vector3(0,0,8),new THREE.Vector3(Math.random()<0.5?-14:14,0,11.2)];
   let stars=c.softLeave?3:(ok?4+(c.happy?1:0)-(c.waited>25?1:0):(c.miss?2:(c.walk?2:1))); if(c.detailOK) stars=5; stars=Math.max(1,Math.min(5,stars)); if((!c.quiet||ok)&&!c.hidden) floatText(new THREE.Vector3(c.pos.x,2.9,c.pos.z),['😡','😠','😐','🙂','😍'][stars-1],'emo'); if(c.aura){ c.ch.g.remove(c.aura); c.aura=null; }
   if(c.influ&&dayState==='run'&&!c.softLeave){ if(ok&&stars>=4){ S.reviews.push(5,5,5); dayRevs.push(5,5); setTimeout(()=>bigBanner('📸 인플루언서 리뷰 ★5','평점이 올라가요!'),300); } else { S.reviews.push(1,1); dayRevs.push(1); setTimeout(()=>bigBanner('📸 악평이 올라왔어요…','평점이 떨어져요'),300); } } if(!c.softLeave){ S.reviews.push(stars); if(S.reviews.length>14) S.reviews.shift(); }
-  if(dayState==='run'){ if(!c.softLeave){ dayRevs.push(stars); dayNps.push(stars>=5?(c.influ?10:9+(Math.random()<0.5?1:0)):stars===4?7+(Math.random()<0.5?1:0):stars*2); if(c.detailOK) dayNps.push(10); } if(!ok&&!c.quiet&&c.reg==null){ sfxWarn(); haptic(25); comboBreak(); const add=c.vip?2:c.major?1:0.5; dayComp+=add; compNote(c.compKind||(c.vip?'VIP 실망':c.major?'기기 파손·중대 실수':c.miss?'오안내·항의':add===1?'오안내':'기다리다 이탈')); floatText(new THREE.Vector3(c.pos.x,3.0,c.pos.z),c.vip?'VIP 민원 +2':add===1?'민원 +1':c.walk?'기다리다 떠났어요 · 민원 +0.5':'민원 +0.5','bad'); shakeT=0.2; if(!S.tipComp){ S.tipComp=1; toast('작은 실수는 민원 0.5, 기기 파손은 1건! 5콤보마다 민원 0.5를 만회해요',4.5); } if(dayComp>=3) endDay(true); } if(c.escFail){ dayComp+=1; compNote('에스컬레이션 실패'); haptic(25); floatText(new THREE.Vector3(c.pos.x,3.1,c.pos.z),'🔥 에스컬레이션 실패 · 민원 +1','bad'); shakeT=0.2; if(dayComp>=3) endDay(true); } }
+  if(dayState==='run'){ if(!c.softLeave){ dayRevs.push(stars); dayNps.push(stars>=5?(c.influ?10:9+(Math.random()<0.5?1:0)):stars===4?7+(Math.random()<0.5?1:0):stars*2); if(c.detailOK) dayNps.push(10); } if(!ok&&!c.quiet&&c.reg==null){ sfxWarn(); haptic(25); comboBreak(); const add=c.vip?2:c.major?1:0.5; dayComp+=add; try{ if(window.__T){ const _k=c.type+'|'+(c.vip?'vip':c.major?'major':c.miss?'miss':c.walk?'walk':'other')+(c.tough?'|tough':'')+(c.compKind?'|'+c.compKind:''); window.__CT=window.__CT||{}; window.__CT[_k]=(window.__CT[_k]||0)+add; } }catch(_){}   /* v3.36 테스트 모드 전용: 민원 원인·손님 유형 계측 */ compNote(c.compKind||(c.vip?'VIP 실망':c.major?'기기 파손·중대 실수':c.miss?'오안내·항의':add===1?'오안내':'기다리다 이탈')); floatText(new THREE.Vector3(c.pos.x,3.0,c.pos.z),c.vip?'VIP 민원 +2':add===1?'민원 +1':c.walk?'기다리다 떠났어요 · 민원 +0.5':'민원 +0.5','bad'); shakeT=0.2; if(!S.tipComp){ S.tipComp=1; toast('작은 실수는 민원 0.5, 기기 파손은 1건! 5콤보마다 민원 0.5를 만회해요',4.5); } if(dayComp>=3) endDay(true); } if(c.escFail){ dayComp+=1; compNote('에스컬레이션 실패'); haptic(25); floatText(new THREE.Vector3(c.pos.x,3.1,c.pos.z),'🔥 에스컬레이션 실패 · 민원 +1','bad'); shakeT=0.2; if(dayComp>=3) endDay(true); } }
   if(ok&&c.type==='ret') hubReturnRma(c);
   if(ok&&pay){ const prM=S.promo==='sale'?0.85:S.promo==='vip'?1.25:1; const M=priceMul()*prM*(c.reg!=null?((c.regVip?2.2:1.8)+v275RegTipAdd()):1)*(c.tough?2:1)*(c.flight?1.5:1)*(c.rushOk?1.5:1)*(c.vip?3:1)*(dayEv==='sale'?0.8:1)*(c.influ?2:1)*(dayState==='run'?comboMul():1); pay=Math.round(pay*(STG===5?1.3:1)*(M>1?Math.pow(M,0.6):M)*v295ShopMul()*V285.payMul()*v316PayMul(c)*(typeof V287!=='undefined'?V287.payMul():1));
     /* v2.78: 🔥 인기 품목 +40% · ⚡ 피크 타임 +25% */
@@ -4232,6 +4232,7 @@ function repCredit(j,raw,byAuto){
 function repFail(j,kind,byAuto){
   if(!j||j.st!=='wait') return;
   kind=kind||(byAuto?'auto':'diag');
+  if(byAuto&&kind==='diag') kind='auto';   /* v3.36 버그 수정: 자동 수리(직원) 오진이 'diag'로 넘어와 주석과 달리 중대 민원 1건이 붙던 문제 → 'auto'(조용히 퇴장, 평점 3) */
   const c=(j.c&&custs.indexOf(j.c)>=0&&j.c.st!=='leave')?j.c:null;
   if(kind==='auto'&&!byAuto) kind='auto';
   j.st='out'; j.failKind=kind;
@@ -14739,9 +14740,13 @@ var V285=(function(){
   function reqChips(st,i){
     var rq=reqList(st,i); if(!rq.length) return '<span class="fq none">조건 없음</span>';
     return rq.map(function(c){
-      return '<span class="fq '+(c.ok?'ok':'no')+'">'+(c.ok?'✓ ':'🔒 ')+esc(c.txt)+' <em>'+(c.k==='rate'?(+c.cur).toFixed(1):Math.min(c.cur,c.need))+'/'+c.need+'</em></span>';
+      var go=!c.ok&&FQGO[c.k];   /* v3.36 (GPT 73차 디자인): 못 채운 조건을 누르면 그걸 채우는 화면으로 */
+      return '<span class="fq '+(c.ok?'ok':'no')+'"'+(go?' data-fqk="'+c.k+'" style="cursor:pointer;text-decoration:underline dotted"':'')+'>'+(c.ok?'✓ ':'🔒 ')+esc(c.txt)+' <em>'+(c.k==='rate'?(+c.cur).toFixed(1):Math.min(c.cur,c.need))+'/'+c.need+'</em>'+(go?' ›':'')+'</span>';
     }).join('');
   }
+  var FQGO={posn1:'crew',lead:'crew',mgr:'crew',mgr2:'crew',mgr3:'crew',geare:'gear',geare2:'gear',gearl:'gear',hq:'hq',hq2:'hq',hq3:'hq',hqsum:'hq'};
+  document.addEventListener('click',function(e){ try{ var t=e.target.closest&&e.target.closest('[data-fqk]'); if(!t) return; e.stopPropagation(); e.preventDefault(); var w=FQGO[t.dataset.fqk];
+      if(w==='gear') openGear(); else if(w==='hq') openHq(); else if(w==='crew'){ try{ closeModalUI(); }catch(_){} setTimeout(function(){ try{ openCrew(); }catch(_){} },60); } }catch(err){} },true);
   function floorHTML(st,i){
     var b=br(st), f=b.f[i], s=floorState(st,i), name=BR[st].floors[i].n;
     var rem=remain(st,i), dur=floorSec(st,i), prog=s==='build'?Math.max(0,Math.min(100,(1-rem/(dur*1000*buildMul()))*100)):(s==='done'?100:0);
