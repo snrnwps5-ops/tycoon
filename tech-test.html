@@ -5390,13 +5390,16 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
         if(s.kind==='greet') job=GSPOT.occ&&GSPOT.occ.st==='wait'&&!GSPOT.occ.claim?GSPOT.occ:null;
         if(s.kind==='spec') job=custs.find(c=>c.st==='wait'&&!c.claim&&(c.type==='sw'||(c.type==='buy'&&!c.want)||(c.type==='tour'&&!c.want))&&(Math.hypot(player.pos.x-c.pos.x,player.pos.z-c.pos.z)>2.2||c.patMax-c.pat>6));   /* v3.36: 플레이어 근처 손님도 6초 넘게 기다리면 직원이 받는다(플레이어가 서 있기만 하면 직원이 손 놓던 문제) */
         if(s.kind==='mgr') job=custs.find(c=>(c.type==='esc'||c.spType==='esc')&&!c.spDone&&(c.st==='wait'||c.st==='mgrwait')&&!c.claim);
+        /* v3.36 (GPT 65차): 반품 손님 방치 해소 — Lv2+ 스펙 직원이 본업(상담)이 없을 때만 4초 넘게 기다린 반품 손님을 맡는다. 처리시간 1.5배, 책임자 호출은 매니저 전용 유지 */
+        if(!job&&s.kind==='spec'&&(s.crew.lv|0)>=2) job=custs.find(c=>c.type==='ret'&&c.st==='wait'&&!c.claim&&!c.spType&&c.patMax-c.pat>4);
         if(job){ job.claim=s; s.job=job; s.state='go'; s.wp=[custSpot(s,job)]; } else { const h=v336IdlePt(s,dt); s.wp=[new THREE.Vector3(h[0],0,h[1])]; walkTo(s,dt,2.2); } }
       else if(s.state==='go'){ const c=s.job; if(!custs.includes(c)||c.st==='leave'){ s.state='idle'; s.job=null; } else if(walkTo(s,dt,SP)){ s.state='work'; s.t=0; s.face=Math.atan2(c.pos.x-s.pos.x,c.pos.z-s.pos.z); c.st=c.st==='mgrwait'?'mgrwait':'consult'; } }
       else if(s.state==='work'){ const c=s.job; s.t+=dt; if(Math.random()<dt*3) sparkle(c.pos.x,1.8,c.pos.z,ROLES[s.kind].c); if(!custs.includes(c)||c.st==='leave'){ s.state='idle'; s.job=null; }
-        else if(s.t>2.2/s.crew.spd){ const ok=Math.random()<ACC; s.state='idle'; s.job=null; c.claim=null;
+        else if(s.t>2.2*(c.type==='ret'?1.5:1)/s.crew.spd){ const ok=Math.random()<ACC; s.state='idle'; s.job=null; c.claim=null;
           if(s.kind==='greet'){ GSPOT.occ=null; if(ok){ const _gj=rqAdd({mdl:c.mdl,pro:c.pro,data:c.data,pat:70,c:c}); S.stats.ok++; c.happy=1; toast('🔧 수리실로 안내했어요 — 매장 안 위 🔧 수리실 버튼에서 진단·진행',2.4); try{ sparkle(c.pos.x,1.5,c.pos.z,'#ffd98a'); }catch(_){}
               rLabSend(c,_gj); } else { c.quiet=1; custLeave(c,true,0); } }
           else if(s.kind==='mgr'){ MGRS.day.esc++; s.crew.dj=(s.crew.dj||0)+1; c.quiet=1; c.happy=1; if(c.spType==='esc') spServed(c); floatText(new THREE.Vector3(c.pos.x,2.4,c.pos.z),'매니저님 덕분에 풀렸어요','say'); custLeave(c,true,10); }
+          else if(c.type==='ret'){ if(ok){ S.stats.ok++; c.happy=1; floatText(new THREE.Vector3(c.pos.x,2.4,c.pos.z),c.sub==='lost'?'덕분에 안심했어요':'처리 고마워요','say'); custLeave(c,true,c.sub==='trade'?55:c.sub==='gift'?45:c.sub==='lost'?20:25); } else { c.quiet=1; floatText(new THREE.Vector3(c.pos.x,2.4,c.pos.z),'음… 다음에 다시 올게요','say'); custLeave(c,true,0); } }
           else { if(c.type==='sw'){ if(ok){ S.stats.ok++; custLeave(c,true,30); } else { c.quiet=1; floatText(new THREE.Vector3(c.pos.x,2.4,c.pos.z),'음… 잘 모르겠네요','say'); custLeave(c,true,0); } }
             else { const T=c.type==='tour'?c.tq.t:c.bq.t; if(T){ c.want=T; c.specOk=ok; c.st='want'; c.pat=Math.max(c.pat,30); } else custLeave(c,true,25); } } } }
       s.ch.g.position.copy(s.pos); s.ch.g.rotation.y=angLerp(s.ch.g.rotation.y,s.face,Math.min(1,dt*15)); animChar(s.ch,s.speed,dt,false); return; }
