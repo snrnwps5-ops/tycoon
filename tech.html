@@ -14471,6 +14471,8 @@ var V285=(function(){
   function totalSec(st,i){ return floorSec(st,i)*buildMul(); }
   function floorCost(st,i){
     var g=1; try{ g=dayCfg((typeof STGD!=='undefined'?STGD[st][0]:0)).goal; }catch(e){ g=800; }
+    /* v3.36 (GPT 70차): 공사비는 성장 경제용 — 난이도 조정으로 바뀐 첫날 매출 목표가 아니라 원래 설계 기준으로 고정(부산 1490·서울 5390·인천 9000) */
+    var CB={1:1490,2:5390,3:9000}; if(CB[st]) g=CB[st];
     return Math.max(20,Math.round(g*(0.6+0.3*i)/10)*10);
   }
   function gemSkip(st,i){
