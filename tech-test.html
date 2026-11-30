@@ -1273,10 +1273,13 @@ function switchBranch(targetStage){
     S.unl=['repair','support','table2','decor','flag'];
     S.decor={};
     S.shelf={};
+    /* v3.36 루틴(GPT 58차 B안, 기본 꺼짐 — A/B 후 결정): 새 지점 첫 방문 기본 직원 레벨을 직전 지점의 같은 역할 직원 최고 레벨에서 이어받기(최대 Lv3) */
+    const V336LVX_ON=false; const _prevCrew=(S.branchSnap[STG]&&S.branchSnap[STG].crew)||[];
+    function v336LvX(role){ if(!V336LVX_ON) return 1; let m=1; _prevCrew.forEach(c=>{ if(c.role===role) m=Math.max(m,c.lv|0); }); return Math.min(3,m); }
     const baseNames=[['하준','민준'],['서연','도윤'],['지호','예준'],['시우','하은'],['준우','서준'],['메가 마스터','수석 엔지니어']][targetStage]||['크루1','크루2'];
     S.crew=[
-      {role:'runner',name:baseNames[0],lv:1,sat:85,wage:25*(targetStage+1),spd:1.0+0.05*targetStage,acc:0.88,hiredDay:S.day||0,face:targetStage%9},
-      {role:'tech',name:baseNames[1],lv:1,sat:85,wage:30*(targetStage+1),spd:1.0+0.05*targetStage,acc:0.88,hiredDay:S.day||0,face:(targetStage+3)%9}
+      {role:'runner',name:baseNames[0],lv:v336LvX('runner'),sat:85,wage:25*(targetStage+1),spd:1.0+0.05*targetStage,acc:0.88,hiredDay:S.day||0,face:targetStage%9},
+      {role:'tech',name:baseNames[1],lv:v336LvX('tech'),sat:85,wage:30*(targetStage+1),spd:1.0+0.05*targetStage,acc:0.88,hiredDay:S.day||0,face:(targetStage+3)%9}
     ];
   }
 
