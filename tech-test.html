@@ -14124,18 +14124,19 @@ var V287=(function(){
   function curCount(){ return cur()>0?crew(cur()).length:0; }
   function payMul(){ return 1+0.02*Math.min(6,curCount()); }
   function spawnMul(){ return 1+0.06*Math.min(5,curCount()); }
-  var F0={day:-1,rev:0,t:0,last:null,bgLast:0};
+  var F0={day:-1,w:[],rev:0,t:0,last:null,bgLast:0};
   function bgTick(dt){
     try{
       if(typeof dayState==='undefined'||dayState!=='run'||!isFinite(dt)||dt<=0) return;
       var my=cur(), b=B(), any=0;
       /* v3.36 (사용자 영상·GPT 63차 P0): 1층을 떠나 있으면 1층 매출이 공식값(실측의 약 1/6)으로 떨어지던 문제 —
          1층에 있는 동안의 실제 초당 매출을 재 두었다가, 다른 층에 있을 땐 그 85%(사장 부재분 제외)를 1층 몫으로 쌓는다 */
-      if(F0.day!==S.day){ F0.day=S.day; F0.rev=0; F0.t=0; F0.last=null; }
-      if(my===0){ if(F0.last!=null) F0.rev+=Math.max(0,dayRev-F0.last-F0.bgLast); F0.last=dayRev; F0.t+=dt; F0.bgLast=0; } else F0.last=null;
+      if(F0.day!==S.day){ F0.day=S.day; F0.w=[]; F0.last=null; }
+      if(my===0){ if(F0.last!=null){ F0.w.push([dt,Math.max(0,dayRev-F0.last-F0.bgLast)]); var tt=0; for(var q=F0.w.length-1;q>=0;q--){ tt+=F0.w[q][0]; if(tt>30){ F0.w.splice(0,q); break; } } } F0.last=dayRev; F0.bgLast=0; } else F0.last=null;   /* GPT 64차: 최근 30초 창 */
+      var _ft=0,_fr=0; for(var q2=0;q2<F0.w.length;q2++){ _ft+=F0.w[q2][0]; _fr+=F0.w[q2][1]; } F0.t=_ft; F0.rev=_fr;
       for(var i=0;i<nF();i++){
         if(i===my||!open(i)) continue;
-        var r=rate(i); if(i===0&&F0.t>=15) r=Math.max(r,F0.rev/F0.t*0.85); if(r<=0) continue;
+        var r=rate(i); if(i===0&&F0.t>=10) r=Math.max(r,F0.rev/F0.t*0.85);   /* 표본 10초 미만이면 기본 공식 */ if(r<=0) continue;
         var add=r*dt; BG+=add; b.td[i]=(b.td[i]||0)+add; any=1;
       }
       if(!any) return;
@@ -14893,6 +14894,8 @@ var V287=(function(){
         custs.splice(i,1);
       }
       try{ if(typeof GSPOT!=='undefined'&&GSPOT) GSPOT.occ=null; }catch(e){}
+      /* v3.36 (GPT 64차 P0): 손님이 정리되면 그 손님을 맡던 1층 직원을 바로 '대기'로 — 복귀 후 사라진 손님을 쫓거나 배달 상태로 굳지 않게(들고 있던 물건은 반납) */
+      try{ staff.forEach(function(s){ if(s.state&&s.state!=='idle'&&(!s.job||custs.indexOf(s.job)<0)){ try{ if(typeof refundStack==='function') refundStack(s); }catch(_){} s.job=null; s.state='idle'; s.idleT=0; } }); }catch(e){}
     }catch(e){}
   }
   /* ---------- UI: 좌측 층 셀렉터 ---------- */
