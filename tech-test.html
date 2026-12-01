@@ -4639,7 +4639,7 @@ function v331Load(key){ V331.pr=V331.pr||{}; if(V331.pr[key]) return V331.pr[key
 /* v3.37 손님 AI 3D 다양화: Tripo로 만든 노란 후드 여성(girl) 추가. 할아버지 25% + 여성 30%, 같은 모델 3명 연속 금지 */
 var V337CK={last:[]};
 function v337CustKey(){ if(typeof v331On!=='function'||!v331On()) return null; if(window.__CUSTKEY!==undefined) return window.__CUSTKEY;
-  const r=Math.random(); let k=r<0.25?'grandpa':r<0.55?'girl':null; const L=V337CK.last;
+  const r=Math.random(), GW=window.V337GIRL||0; let k=r<0.3?'grandpa':r<0.3+GW?'girl':null;   /* 사용자: Tripo 여성 모델 보류(기존 모델이 더 나음) → 기본 0%, 테스트 때만 V337GIRL */ const L=V337CK.last;
   if(k&&L.length>=2&&L[0]===k&&L[1]===k) k=(k==='girl'?'grandpa':'girl');
   L.unshift(k||'-'); L.length=Math.min(L.length,2); return k; }
 var V331R={boss:{nk:[0.11,0.17],lg:[-0.17,-0.25],ax:[0.100,0.114],ay:[-0.24,-0.19,0.10,0.13],hy:-0.22,sh:[0.115,0.11],al:0.30,as:0.11,ac:0.30,st:1},
