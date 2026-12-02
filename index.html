@@ -3820,7 +3820,7 @@ function v336BadgeAll(popCrew){ try{ staff.forEach(s=>v336Badge(s,popCrew&&s.cre
       +'<button id="v336nbX" style="flex:1;min-height:44px;border:0;border-radius:12px;background:#f1ece2;color:#6a5a40;font:900 13px var(--b)">나중에</button></div>';
     { const hd=mb.firstElementChild; mb.insertBefore(d,hd?hd.nextSibling:null); }   /* GPT 60차: 허브 제목 바로 아래(무료 상자·별 조건보다 위) */
     const done=()=>{ S.v336nb=null; try{ save(); }catch(_){} d.remove(); clearInterval(iv); };
-    $('v336nbHire').onclick=function(e){ e.stopPropagation(); done(); try{ openCrew(); }catch(_){} };
+    $('v336nbHire').onclick=function(e){ e.stopPropagation(); done(); window.__rts=1; try{ openCrew(); }catch(_){ window.__rts=0; } };   /* v3.37 click-path 점검: 직원 화면을 닫으면 출근 허브로 돌아오게(__rts 누락으로 허브 없이 멈추던 문제) */
     $('v336nbX').onclick=function(e){ e.stopPropagation(); done(); };
   }catch(e){ clearInterval(iv); } },500); }catch(e){} })();
 (function(){ const _f=addStaff; addStaff=function(k,c){ const r=_f(k,c); try{ v336Badge(staff.find(x=>x.crew===c)); }catch(e){} return r; }; })();   /* 나중에 고용한 직원도 배지 */
@@ -9775,7 +9775,7 @@ function v265ClampSave(){
       n+=v265PutAll(S.v264.inv,{eng:[0,0,5],div:[0,0,5],off:[0,0,5]});
     }
   }catch(e){ try{ console.warn('v265ClampSave',e); }catch(_){} }
-  V265.sv.fix=n;
+  if(V265.sv) V265.sv.fix=n;   /* v3.37 숨은 오류 점검: 시작 직후 sv가 아직 없어 매번 예외가 삼켜지던 것 */
   return n;
 }
 
