@@ -6151,12 +6151,13 @@ function v331Load(key){ V331.pr=V331.pr||{}; if(V331.pr[key]) return V331.pr[key
 /* v3.37 손님 AI 3D 다양화: Tripo로 만든 노란 후드 여성(girl) 추가. 할아버지 25% + 여성 30%, 같은 모델 3명 연속 금지 */
 var V337CK={last:[]};
 function v337CustKey(){ if(typeof v331On!=='function'||!v331On()) return null; if(window.__CUSTKEY!==undefined) return window.__CUSTKEY;
-  const r=Math.random(), GW=window.V337GIRL||0; let k=r<0.3?'grandpa':r<0.3+GW?'girl':null;   /* 사용자: Tripo 여성 모델 보류(기존 모델이 더 나음) → 기본 0%, 테스트 때만 V337GIRL */ const L=V337CK.last;
-  if(k&&L.length>=2&&L[0]===k&&L[1]===k) k=(k==='girl'?'grandpa':'girl');
+  const r=Math.random(), GW=window.V337GIRL||0; let k=r<0.25?'grandpa':r<0.5?'gamer':r<0.5+GW?'girl':null;   /* v3.37: Hunyuan 게이머 남학생 25% 추가(할아버지 25%) */   /* 사용자: Tripo 여성 모델 보류(기존 모델이 더 나음) → 기본 0%, 테스트 때만 V337GIRL */ const L=V337CK.last;
+  if(k&&L.length>=2&&L[0]===k&&L[1]===k) k=(k==='grandpa'?'gamer':'grandpa');
   L.unshift(k||'-'); L.length=Math.min(L.length,2); return k; }
 var V331R={boss:{nk:[0.11,0.17],lg:[-0.17,-0.25],ax:[0.100,0.114],ay:[-0.24,-0.19,0.10,0.13],hy:-0.22,sh:[0.115,0.11],al:0.30,as:0.11,ac:0.30,st:1},
   runner:{nk:[-0.01,0.05],lg:[-0.27,-0.33],ax:[0.120,0.140],ay:[-0.31,-0.27,-0.03,0.00],hy:-0.30,sh:[0.13,-0.02],al:0.26,as:0.13,ac:0.32,st:1},
   mgr:{nk:[-0.03,0.03],lg:[-0.27,-0.33],ax:[0.115,0.135],ay:[-0.34,-0.30,-0.06,-0.03],hy:-0.30,sh:[0.12,-0.04],al:0.27,as:0.20,ac:0.50,st:1.05},
+  gamer:{nk:[0.01,0.06],lg:[-0.26,-0.32],ax:[0.125,0.145],ay:[-0.30,-0.26,-0.02,0.01],hy:-0.29,sh:[0.13,0.00],al:0.26,as:0.13,ac:0.32,st:1},   /* v3.37 Hunyuan 3D(무료)로 만든 게이머 남학생 */
   girl:{nk:[0.09,0.14],lg:[-0.17,-0.23],ax:[0.150,0.170],ay:[-0.22,-0.18,0.05,0.08],hy:-0.20,sh:[0.16,0.06],al:0.25,as:0.12,ac:0.30,st:1},
   grandpa:{nk:[0.00,0.06],lg:[-0.24,-0.30],ax:[0.150,0.170],ay:[-0.30,-0.26,-0.04,-0.01],hy:-0.26,sh:[0.16,-0.03],al:0.25,as:0.15,ac:0.34,st:1.12,lw:0.05,sw:0.035}};   /* as 팔 벌림, ac 운반 팔 벌림, st 보폭 배수, lw 다리 바깥 벌림, sw 상체 좌우 흔들림(GPT 10차) */
 /* v3.34: GPT 11차 — 직원 같은 얼굴 완화. 텍스처에서 앞치마(노랑 색상대)만 골라 역할 색으로 바꾼다(피부·얼굴은 그대로). */
