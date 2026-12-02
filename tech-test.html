@@ -10428,7 +10428,7 @@ function v271GrowHTML(){
   var _b=v266BindHub;
   v266BindHub=function(){
     var r=_b.apply(this,arguments);
-    try{ var g=$('v271GrowGo'); if(g) g.onclick=function(e){ e.stopPropagation(); try{ snd('ui',0.4); openUp(); }catch(_){} }; }catch(e){}
+    try{ var g=$('v271GrowGo'); if(g) g.onclick=function(e){ e.stopPropagation(); try{ snd('ui',0.4); openUp(); if(typeof dayState!=='undefined'&&dayState==='pre') window.__rts=1; }catch(_){} }; }catch(e){}   /* v3.37 click-path: 닫으면 허브 복귀 */
     return r;
   };
 }catch(e){} })();
@@ -11079,7 +11079,7 @@ function v275RegVipUp(){
   var _b=v266BindHub;
   v266BindHub=function(){
     var r=_b.apply(this,arguments);
-    try{ var g=$('v275TrGo'); if(g) g.onclick=function(e){ e.stopPropagation(); try{ snd('ui',0.4); }catch(_){} v275TroModal(); }; }catch(e){}
+    try{ var g=$('v275TrGo'); if(g) g.onclick=function(e){ e.stopPropagation(); try{ snd('ui',0.4); }catch(_){} v275TroModal(); try{ if(typeof dayState!=='undefined'&&dayState==='pre') window.__rts=1; }catch(_){} }; }catch(e){}   /* v3.37 click-path: 닫으면 허브 복귀 */
     try{ v275HubTidy(); }catch(e){}
     return r;
   };
@@ -13214,7 +13214,8 @@ var V285=(function(){
   }
   var FQGO={posn1:'crew',lead:'crew',mgr:'crew',mgr2:'crew',mgr3:'crew',geare:'gear',geare2:'gear',gearl:'gear',hq:'hq',hq2:'hq',hq3:'hq',hqsum:'hq'};
   document.addEventListener('click',function(e){ try{ var t=e.target.closest&&e.target.closest('[data-fqk]'); if(!t) return; e.stopPropagation(); e.preventDefault(); var w=FQGO[t.dataset.fqk];
-      if(w==='gear') openGear(); else if(w==='hq') openHq(); else if(w==='crew'){ try{ closeModalUI(); }catch(_){} setTimeout(function(){ try{ openCrew(); }catch(_){} },60); } }catch(err){} },true);
+      var pre=(typeof dayState!=='undefined'&&dayState==='pre');   /* v3.37 click-path 점검: 영업 전(출근 허브→지점 완공 화면)에서 조건 칩으로 간 화면을 닫으면 허브로 복귀(전엔 허브 없이 멈춤) */
+      if(w==='gear'){ openGear(); if(pre) window.__rts=1; } else if(w==='hq'){ openHq(); if(pre) window.__rts=1; } else if(w==='crew'){ try{ closeModalUI(); }catch(_){} setTimeout(function(){ if(pre) window.__rts=1; try{ openCrew(); }catch(_){ window.__rts=0; } },60); } }catch(err){} },true);
   function floorHTML(st,i){
     var b=br(st), f=b.f[i], s=floorState(st,i), name=BR[st].floors[i].n;
     var rem=remain(st,i), dur=floorSec(st,i), prog=s==='build'?Math.max(0,Math.min(100,(1-rem/(dur*1000*buildMul()))*100)):(s==='done'?100:0);
@@ -13998,7 +13999,7 @@ function v286TutMount(){
     if(b) b.onclick=function(e){ e.stopPropagation();
       try{ V285.state().box.tut=1; save(); }catch(_){}
       try{ closeModalUI(); }catch(_){}
-      setTimeout(function(){ try{ V285.openBoxes(); }catch(_){} },200); };
+      setTimeout(function(){ try{ V285.openBoxes(); if(typeof dayState!=='undefined'&&dayState==='pre') window.__rts=1; }catch(_){} },200); };   /* v3.37 click-path: 상자 화면을 닫으면 허브 복귀 */
   }catch(e){}
 }
 try{
