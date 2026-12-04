@@ -894,6 +894,21 @@ body.title #v287fl,body.rep #v287fl,body.biz #v287fl{display:none!important}
 #modal #mbox #v271Fix button{width:100%;min-height:44px!important;margin-top:8px;padding:8px 10px!important;border:1.5px solid #ddd2be!important;border-radius:12px;font:900 13px/1.3 var(--b)!important;color:#5a4a36!important;text-shadow:none!important;background:#fff!important;box-shadow:0 2px 0 #ddd2be!important}
 #modal #mbox #v271Fix button:before{display:none!important}
 #modal #v271Fix button small{display:inline;color:#8a7a62}
+
+/* v3.39 그래픽(GPT 87차 P0②): 출근 허브 플랫화 — 남색 그라데이션·금테·광택을 걷고 단색·얇은 선·약한 그림자로. 허브에만 적용(끄기 window.__V339HUB=false) */
+#modal.v339f #mbox.v339h{background-image:none!important;background-color:#f5f7fa!important;box-shadow:0 0 0 1px #d7dee8,0 10px 30px rgba(10,20,40,.22)!important}
+#modal.v339f #mbox.v339h .v3Foot,#modal.v339f #mbox.v339h .v3Foot>div{background:#f5f7fa!important;background-image:none!important;box-shadow:none!important}
+#modal.v339f #mbox.v339h .v3Head{background:#203b65!important;box-shadow:none!important}
+#modal.v339f #mbox.v339h .v3Head:after{display:none!important}
+#modal.v339f #mbox.v339h .v3Head .hi{background:rgba(255,255,255,.12)!important;box-shadow:none!important}
+#modal.v339f #mbox.v339h .v3Head .hb{background:#f2c14e!important;box-shadow:none!important}
+#modal.v339f #mbox.v339h #v275chPrep{border:1px solid #d7dee8!important;border-radius:12px!important;box-shadow:none!important}
+#modal.v339f #mbox.v339h .vStat,#modal.v339f #mbox.v339h .dstat,#modal.v339f #mbox.v339h .vCard,#modal.v339f #mbox.v339h details.rcp,#modal.v339f #mbox.v339h .vNote,#modal.v339f #mbox.v339h #wgRow{background:#fff!important;background-image:none!important;border:1px solid #e3e7ee!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(0,0,0,.08)!important}
+#modal.v339f #mbox.v339h .v278pc{background-image:none!important;background-color:#fff6e0!important;border:1px solid #f3d38a!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(0,0,0,.06)!important}
+#modal.v339f #mbox.v339h .v278pc.peak{background-color:#fff0f0!important;border-color:#f5b5b5!important}
+#modal.v339f #mbox.v339h #bakRow{background:#eef1f5!important;background-image:none!important;box-shadow:none!important;border:1px solid #e3e7ee!important;border-radius:12px!important}
+#modal.v339f #mbox.v339h #v262Go,#modal.v339f #mbox.v339h #dayGo{background:#15966b!important;background-image:none!important;box-shadow:0 2px 0 #0e6f4f!important;min-height:52px!important;height:52px!important;border-radius:14px!important}
+#modal.v339f #mbox.v339h #v262Go:before,#modal.v339f #mbox.v339h #v262Go:after,#modal.v339f #mbox.v339h #dayGo:before,#modal.v339f #mbox.v339h #dayGo:after{display:none!important}
 </style>
 <style id="v284ui">
 /* =========================================================================
@@ -17241,7 +17256,7 @@ try{ if(QAMODE) qaBoot(); }catch(e){ try{ console.warn('qa boot',e); }catch(_){}
     try{
       var modal=document.getElementById('modal'), mb=document.getElementById('mbox');
       if(!modal||!mb) return;
-      mb.classList.remove('v3shell'); mb.classList.remove('v3hub'); modal.classList.remove('v3hubOn');
+      mb.classList.remove('v3shell'); mb.classList.remove('v3hub'); modal.classList.remove('v3hubOn'); modal.classList.remove('v339f');
       modal.classList.remove('hasrib');
       var type=v300Type(mb);
       var clear=(type==='result')?/클리어/.test(txt(mb.querySelector('h2'))):false;
@@ -17300,7 +17315,7 @@ try{ if(QAMODE) qaBoot(); }catch(e){ try{ console.warn('qa boot',e); }catch(_){}
     var moved=[].slice.call(footEl.children).filter(function(n){ return n!==go; })
       .concat([].slice.call(foot.children).filter(function(n){ return n!==footEl; }));
     for(var m=0;m<moved.length;m++) body.appendChild(moved[m]);
-    mb.classList.add('v3shell'); mb.classList.add('v3hub'); try{ document.getElementById('modal').classList.add('v3hubOn'); }catch(_){}
+    mb.classList.add('v3shell'); mb.classList.add('v3hub'); try{ document.getElementById('modal').classList.add('v3hubOn'); if(window.__V339HUB!==false) document.getElementById('modal').classList.add('v339f'); }catch(_){}
     if(!go.querySelector('svg')) go.insertAdjacentHTML('afterbegin',S3.play);
     /* 지점 → 3대 매니저 → 부문별 준비를 최상단으로 */
     function group(el){
@@ -17504,6 +17519,11 @@ requestAnimationFrame(step);
 }catch(e){} })();
 /* v3.03: 만족도 칩을 누르면 뜻을 한 줄로 알려준다 */
 try{ (function(){ var el=document.getElementById('rooms'); if(!el) return; el.addEventListener('click',function(e){ try{ e.stopPropagation(); toast('만족도는 오늘 응대한 손님이 추천할 의향 점수예요 · 50 이상이면 다음 영업 손님이 15% 더 와요',3.6); }catch(_){} }); })(); }catch(e){}
+</script>
+<script>/* v3.39 그래픽: 허브(영업 시작 버튼이 있는 창)면 플랫 스킨 클래스 — 허브 경로가 두 갈래라 DOM으로 판별 */
+(function(){ try{ const m=document.getElementById('modal'), b=document.getElementById('mbox'); if(!m||!b||!window.MutationObserver) return;
+  const f=function(){ const on=window.__V339HUB!==false&&m.classList.contains('on')&&!!b.querySelector('#v262Go,#dayGo')&&!!b.querySelector('.v3Head'); m.classList.toggle('v339f',on); b.classList.toggle('v339h',on); };
+  new MutationObserver(f).observe(b,{childList:true}); new MutationObserver(f).observe(m,{attributes:true,attributeFilter:['class']}); f(); }catch(e){} })();
 </script>
 </body>
 </html>
