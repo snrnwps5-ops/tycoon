@@ -3298,7 +3298,7 @@ if(window.__V339TB!==false) try{ [[T1,-1.25,0.2],[T2,4.25,0.2],[T3,-2.4,3.8]].fo
     let a=ax[0]; ax.forEach(function(v){ if(Math.abs(p.x-v)<Math.abs(p.x-a)) a=v; }); if(Math.abs(p.x-a)>0.42) return;
     p.x=a+(p.x-a)*k; p.z=cz+(p.z-cz)*k; p.y=top+(p.y-top)*k; m.scale.multiplyScalar(k); }); }); }catch(e){ console.warn('v339tb',e); }
 /* v3.39 그래픽(GPT 96차): 기기 화면은 테두리보다 12% 어둡게(공용 화면 재질 4종만), 폰 본체 두께 +15% — 파스텔 블록이 아니라 전자제품으로 읽히게 */
-if(window.__V339TB!==false) try{ scrM.forEach(function(mm){ if(mm&&mm.color) mm.color.setScalar(0.88); });
+if(window.__V339TB!==false) try{ scrM.forEach(function(mm){ if(mm&&mm.color) mm.color.setScalar(0.81); });
   [T1,T2,T3].forEach(function(G){ G.children.forEach(function(m){ if(!m.isMesh||!m.material||!m.material.color||m.material.isMeshBasicMaterial) return; if(m.position.y<0.85) return; if(m.material.color.getHexString()==='1d2433'&&m.geometry&&m.geometry.parameters&&m.geometry.parameters.depth<=0.03) m.scale.z*=1.15; }); }); }catch(e){}
 /* v3.39 그래픽(GPT 90차): 판매대 하부 받침 명도 -8% — 상판과 분리되고 바닥에 붙어 보이게(재질 종류는 그대로, 이 받침만 복제) */
 if(window.__V339GR!==false) try{ [T1,T2,T3].forEach(function(G){ G.children.forEach(function(m){ if(!m.isMesh||!m.material||m.material.isMeshBasicMaterial||!m.material.color) return; const p=m.position; if(p.y>0.55||p.y<0.15) return; if(m.geometry&&m.geometry.parameters&&m.geometry.parameters.height!=null&&m.geometry.parameters.height<0.3) return;
