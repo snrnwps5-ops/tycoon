@@ -900,8 +900,8 @@ body.title #v287fl,body.rep #v287fl,body.biz #v287fl{display:none!important}
 #modal.v339f #mbox.v339h .v3Foot,#modal.v339f #mbox.v339h .v3Foot>div{background:#f5f7fa!important;background-image:none!important;box-shadow:none!important}
 #modal.v339f #mbox.v339h .v3Head{background:#203b65!important;box-shadow:none!important}
 #modal.v339f #mbox.v339h .v3Head:after{display:none!important}
-#modal.v339f #mbox.v339h .v3Head .hi{background:rgba(255,255,255,.12)!important;box-shadow:none!important}
-#modal.v339f #mbox.v339h .v3Head .hb{background:#f2c14e!important;box-shadow:none!important}
+#modal.v339f #mbox.v339h .v3Head .hi{background:#365781!important;box-shadow:none!important;border:0!important;width:40px!important;height:40px!important}
+#modal.v339f #mbox.v339h .v3Head .hb{background:#e9be62!important;background-image:none!important;box-shadow:none!important;border-radius:9px!important}
 #modal.v339f #mbox.v339h #v275chPrep{border:1px solid #d7dee8!important;border-radius:12px!important;box-shadow:none!important}
 #modal.v339f #mbox.v339h .vStat,#modal.v339f #mbox.v339h .dstat,#modal.v339f #mbox.v339h .vCard,#modal.v339f #mbox.v339h details.rcp,#modal.v339f #mbox.v339h .vNote,#modal.v339f #mbox.v339h #wgRow{background:#fff!important;background-image:none!important;border:1px solid #e3e7ee!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(0,0,0,.08)!important}
 #modal.v339f #mbox.v339h .v278pc{background-image:none!important;background-color:#fff6e0!important;border:1px solid #f3d38a!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(0,0,0,.06)!important}
@@ -3244,6 +3244,12 @@ function salesTable(x,z,g){ const TW=STG>=2?3.0:2.4; dispTable(TW,0.8,1.2,x,z,g)
 const T1=new THREE.Group(); scene.add(T1); const T1_OB=salesTable(-1.25,0.2,T1); spot('buy',-1.85,1.25,Math.PI); spot('buy',-0.65,1.25,Math.PI);
 const T2=new THREE.Group(); scene.add(T2); const T2_OB=salesTable(4.25,0.2,T2); spot('buy',3.65,1.25,Math.PI,true); spot('buy',4.85,1.25,Math.PI,true);
 const T3=new THREE.Group(); scene.add(T3); if(STG>=2){ salesTable(-2.4,3.8,T3); spot('buy',-3.0,4.85,Math.PI); spot('buy',-1.8,4.85,Math.PI); } else T3.visible=false;
+/* v3.39 그래픽(GPT 87차 P1): 판매대 위 기기(폰·랩탑·받침)를 1.2배 — 375px에서 무엇을 파는지 읽히게. 각 기기 자리(앵커)를 기준으로 키워 부품끼리 어긋나지 않게 한다. 끄기 window.__V339TB=false */
+if(window.__V339TB!==false) try{ [[T1,-1.25,0.2],[T2,4.25,0.2],[T3,-2.4,3.8]].forEach(function(q){ const G=q[0], cx=q[1], cz=q[2], TW=STG>=2?3.0:2.4, top=0.8, k=1.2;
+  const ax=[-0.75,0,0.75].map(function(d){ return cx+d*(TW/2.4); });
+  G.children.forEach(function(m){ if(!m.isMesh) return; const p=m.position; if(p.y<=top+0.004||Math.abs(p.z-cz)>0.36) return;
+    let a=ax[0]; ax.forEach(function(v){ if(Math.abs(p.x-v)<Math.abs(p.x-a)) a=v; }); if(Math.abs(p.x-a)>0.42) return;
+    p.x=a+(p.x-a)*k; p.z=cz+(p.z-cz)*k; p.y=top+(p.y-top)*k; m.scale.multiplyScalar(k); }); }); }catch(e){ console.warn('v339tb',e); }
 // repair intake sign (right) — v2.61: 수리 공간은 매장 밖 '수리실'로 분리. 매장에는 안내판만 둔다.
 const REPG=new THREE.Group(); scene.add(REPG);
 { rbox(2.0,0.05,1.0,'#12321f',6.9,0.04,-3.2,REPG,0.03);
