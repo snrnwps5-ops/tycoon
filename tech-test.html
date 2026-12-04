@@ -903,6 +903,10 @@ body.title #v287fl,body.rep #v287fl,body.biz #v287fl{display:none!important}
 #modal.v339f #mbox.v339h #v262Go,#modal.v339f #mbox.v339h #dayGo{background:#15966b!important;background-image:none!important;box-shadow:0 2px 0 #0e6f4f!important;min-height:52px!important;height:52px!important;border-radius:14px!important}
 #modal.v339f #mbox.v339h #v262Go:before,#modal.v339f #mbox.v339h #v262Go:after,#modal.v339f #mbox.v339h #dayGo:before,#modal.v339f #mbox.v339h #dayGo:after{display:none!important}
 
+/* v3.39 그래픽(GPT 91차): 오른쪽 아래 보조 버튼이 주 버튼처럼 튀지 않게 — 부스터 85%·불투명 .88, 상점 SALE 배지 75%·.75 */
+body:not(.v339enOff) #v285boost{transform:scale(.85);transform-origin:50% 100%;opacity:.88}
+body:not(.v339enOff) #shopBtn em{opacity:.75}
+
 /* ===== 2D 테스트 모드 전용 UI ===== */
 #aip{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:12;width:200px;background:rgba(10,18,38,.88);border:2px solid rgba(255,255,255,.38);border-radius:16px;padding:8px;color:#fff;font:900 12px var(--b);box-shadow:0 6px 18px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #aip.min #aib{display:none}

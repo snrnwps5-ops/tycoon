@@ -909,6 +909,10 @@ body.title #v287fl,body.rep #v287fl,body.biz #v287fl{display:none!important}
 #modal.v339f #mbox.v339h #bakRow{background:#eef1f5!important;background-image:none!important;box-shadow:none!important;border:1px solid #e3e7ee!important;border-radius:12px!important}
 #modal.v339f #mbox.v339h #v262Go,#modal.v339f #mbox.v339h #dayGo{background:#15966b!important;background-image:none!important;box-shadow:0 2px 0 #0e6f4f!important;min-height:52px!important;height:52px!important;border-radius:14px!important}
 #modal.v339f #mbox.v339h #v262Go:before,#modal.v339f #mbox.v339h #v262Go:after,#modal.v339f #mbox.v339h #dayGo:before,#modal.v339f #mbox.v339h #dayGo:after{display:none!important}
+
+/* v3.39 그래픽(GPT 91차): 오른쪽 아래 보조 버튼이 주 버튼처럼 튀지 않게 — 부스터 85%·불투명 .88, 상점 SALE 배지 75%·.75 */
+body:not(.v339enOff) #v285boost{transform:scale(.85);transform-origin:50% 100%;opacity:.88}
+body:not(.v339enOff) #shopBtn em{opacity:.75}
 </style>
 <style id="v284ui">
 /* =========================================================================
@@ -3176,7 +3180,7 @@ let SNOW=null;
 if(SEASON==='bf'){ const bt=canvasTex((g,w,h)=>{ g.fillStyle=V335?'#fff3df':'#111'; g.fillRect(0,0,w,h); g.fillStyle=V335?C335.ptL:'#ffd23f'; g.fillRect(0,0,w,10); g.fillRect(0,h-10,w,10); g.font='bold 62px "Pretendard",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; if(V335) g.fillStyle=C335.pt; g.fillText('BLACK FRIDAY',w/2,h/2-14); g.fillStyle=V335?C335.ink:'#fff'; g.font='bold 30px "Noto Sans KR",sans-serif'; g.fillText('최대 50% SALE',w/2,h/2+38); },512,180);
   [-4.2,4.2].forEach(x=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.2),new THREE.MeshBasicMaterial({map:bt})); m.position.set(x,1.15,7.6); scene.add(m); });
   if(0) [[-2.6,8.9],[2.6,8.9]].forEach(([x,z])=>{ cyl(0.04,0.04,1.3,'#3a4250',x,0.65,z,null,8); const s=box(0.7,0.5,0.05,'#e8342a',x,1.5,z); s.material=basic('#e8342a'); const t=box(0.5,0.1,0.06,'#ffd23f',x,1.5,z+0.01); t.material=basic('#ffd23f'); }); }
-if(SEASON==='xmas'){ [[3.3,9.5,1],[-3.3,9.5,0.8]].forEach(([x,z,k])=>{ cyl(0.12*k,0.16*k,0.5*k,'#7a5030',x,0.25*k,z,null,8); [[0.95,0.9,0.75],[0.72,0.8,1.35],[0.48,0.7,1.9]].forEach(([r,hh,y])=>{ const m=new THREE.Mesh(new THREE.ConeGeometry(r*k,hh*k,10),tmat('#2f8f4a')); m.position.set(x,(y)*k,z); m.castShadow=true; scene.add(m); });
+if(SEASON==='xmas'){ /* v3.39 그래픽(GPT 91차): 트리는 구석 장식으로 — 72% 크기, 바깥쪽으로 */ (window.__V339EN!==false?[[3.9,9.6,0.72],[-3.9,9.6,0.58]]:[[3.3,9.5,1],[-3.3,9.5,0.8]]).forEach(([x,z,k])=>{ cyl(0.12*k,0.16*k,0.5*k,'#7a5030',x,0.25*k,z,null,8); [[0.95,0.9,0.75],[0.72,0.8,1.35],[0.48,0.7,1.9]].forEach(([r,hh,y])=>{ const m=new THREE.Mesh(new THREE.ConeGeometry(r*k,hh*k,10),tmat('#2f8f4a')); m.position.set(x,(y)*k,z); m.castShadow=true; scene.add(m); });
     const st=sph(0.14*k,'#ffd23f',x,2.4*k,z); st.material=basic('#ffd23f'); for(let i=0;i<10;i++){ const a=i*2.4, yy=0.7+i*0.13, rr=(0.85-i*0.07)*k; const o=sph(0.07*k,'#fff',x+Math.cos(a)*rr,yy*k,z+Math.sin(a)*rr); o.material=basic(['#ff4a5a','#ffd23f','#5ad1ff','#ffffff'][i%4]); o.castShadow=false; } });
   [[-1.2,9.1,'#e8342a'],[-0.7,9.4,'#2f6fd8'],[1.1,9.2,'#2faa45']].forEach(([x,z,c])=>{ box(0.4,0.3,0.4,c,x,0.25,z); box(0.42,0.06,0.1,'#ffd23f',x,0.41,z); });
   const n=500, pos=new Float32Array(n*3); for(let i=0;i<n;i++){ let x,z; do{ x=(Math.random()-0.5)*44; z=(Math.random()-0.5)*44; }while(x>-9.5&&x<9.5&&z>-11.0&&z<8.0); pos.set([x,Math.random()*12,z],i*3); } const gm=new THREE.BufferGeometry(); gm.setAttribute('position',new THREE.BufferAttribute(pos,3)); SNOW=new THREE.Points(gm,new THREE.PointsMaterial({color:'#ffffff',size:0.16})); scene.add(SNOW); }
