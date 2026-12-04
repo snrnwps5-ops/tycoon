@@ -2937,6 +2937,11 @@ const FLM=(STG===0)?floorPlane(18.4,18.4,V335?herringTex(['#dcb488','#d6ad80','#
       if(STG===5) return tileTex('#eeeceb','#e3e1de','rgba(110,115,130,.30)',4);
       return STG===2?marbleTex(F[0],F[1],F[2]):terrazzoTex(F[0],F[1],F[2]); })(),STG===3?[4.6,4.8]:STG===5?[4.6,4.8]:STG===2?[4.5,4.8]:[9,9.5],0,-1.5)
   :floorPlane(18.4,18.4,(STG>=2?marbleTex(TS.floor[0],TS.floor[1],TS.floor[2]):terrazzoTex(TS.floor[0],TS.floor[1],TS.floor[2])),STG>=2?[4.5,4.8]:[9,9.5],0,-1.5);
+/* v3.39 그래픽(GPT 87차 P0): 바닥이 캐릭터·가구보다 먼저 보이지 않게 — 무늬 명암 40% 줄이고, 우드 외 바닥은 타일 반복을 1.5배 크게. 끄기 window.__V339FL=false */
+function v339SoftTex(t,k){ try{ const cv=t&&t.image; if(!cv||!cv.getContext) return; const g=cv.getContext('2d'), d=g.getImageData(0,0,cv.width,cv.height), a=d.data; let r=0,gg=0,b=0; const n=a.length/4;
+  for(let i=0;i<a.length;i+=4){ r+=a[i]; gg+=a[i+1]; b+=a[i+2]; } r/=n; gg/=n; b/=n;
+  for(let i=0;i<a.length;i+=4){ a[i]=r+(a[i]-r)*k; a[i+1]=gg+(a[i+1]-gg)*k; a[i+2]=b+(a[i+2]-b)*k; } g.putImageData(d,0,0); t.needsUpdate=true; }catch(e){} }
+if(window.__V339FL!==false){ try{ const _m=FLM.material.map; if(_m){ v339SoftTex(_m,0.6); if(STG!==0) _m.repeat.set(_m.repeat.x/1.5,_m.repeat.y/1.5); } }catch(e){} }
 if(V335){ try{ FLM.material.color.set(STG===0?'#fbefdc':(window.__V336FL!==false?['','#cbd9df','#d6cfe2','#c7d5d0','#e4cba6','#cfd1d8'][STG]:'#d3c9ba'));   /* GPT 15차: 바닥 -5%로 가구와 분리 */ FLM.material.roughness=0.8; }catch(e){} }   /* v3.35: 컨셉 바닥 RGB(241,207,162)에 맞춰 조금 밝고 덜 진하게, 판재는 더 잘게 */
 if(V335) try{ /* v3.35: GPT 13차 '가운데 바닥이 비어 보임' — 동선을 막지 않는 둥근 민트 러그(바닥 장식만, 충돌 없음) */
   const rt=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle=C335.mnL; g.beginPath(); g.arc(w/2,h/2,w/2-4,0,7); g.fill(); g.strokeStyle=STG===5?'#e6bc72':C335.mnM; g.lineWidth=14; g.beginPath(); g.arc(w/2,h/2,w/2-14,0,7); g.stroke();   /* GPT 45차: 본사 중앙 장식에 금색 테 */
