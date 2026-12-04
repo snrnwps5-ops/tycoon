@@ -6517,6 +6517,12 @@ try{ const st=document.createElement('style'); st.textContent='#v311g{position:f
     if(!more){ more=document.createElement('details'); more.className='v319more'; more.innerHTML='<summary>자세히 보기 ▾</summary>'; body.appendChild(more);
       const bon=(body.innerText.match(/보너스 \$([\d,]+) 획득/)||[])[1]||'';
       const rw=document.createElement('div'); rw.className='v319blk'; rw.id='v319rw'; rw.innerHTML='<h5>받은 보상</h5><p>'+(bon?'💰 보너스 +$'+(+bon.replace(/,/g,'')).toLocaleString():'💰 오늘 번 돈은 바로 쓸 수 있어요')+'</p>';
+      /* v3.38 중독성: 보상 순간을 숫자 칩으로 — 오늘 번 돈·별·보너스·지갑을 한눈에(빈 카드 대신) */
+      try{ const nf=n=>Math.round(n).toLocaleString(); const st=(res?res.querySelectorAll('.b.stars .st.on').length:0); const rv=Math.max(0,+dayRev||0);
+        let sa='',sb=''; try{ const sg=STAGE_OF(S.day); sa=lvStageStars(sg); sb=lvStarNeed(sg); }catch(_){} void st; void rv;
+        const chips=[['👛','지갑','$'+nf(+S.money||0)],sb?['⭐','지점 별',Math.min(sa,sb)+'/'+sb]:null,bon?['🎁','보너스','+$'+(+bon.replace(/,/g,'')).toLocaleString()]:['🎁','보너스','받음 ✓']].filter(Boolean);   /* 위 4칸과 겹치지 않는 정보만 */
+        rw.innerHTML='<h5>받은 보상</h5><div class="v338chips">'+chips.map(c=>'<span class="c"><i>'+c[0]+'</i><small>'+c[1]+'</small><b>'+c[2]+'</b></span>').join('')+'</div>'+(bon?'':'<p class="v338sub">오늘 번 돈은 바로 쓸 수 있어요</p>');
+        setTimeout(()=>{ try{ rw.querySelectorAll('.v338chips .c').forEach((e,i)=>{ e.style.animationDelay=(i*0.09)+'s'; e.classList.add('pop'); }); }catch(_){} },30); }catch(_){}
       const ng=document.createElement('div'); ng.className='v319blk'; ng.id='v319ng'; const a=nextFac(), b2=stageGoal(); ng.innerHTML='<h5>다음 목표</h5><p>'+(a||b2||'⭐ 내일도 별 3개!')+(a&&b2?'<small>'+b2+'</small>':'')+'</p>';
       if(res){ res.after(rw); rw.after(ng); } else { body.prepend(ng); body.prepend(rw); } }
     const keep=new Set(['v319rw','v319ng']);

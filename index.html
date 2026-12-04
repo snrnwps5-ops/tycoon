@@ -1489,6 +1489,18 @@ body{font-family:var(--b);letter-spacing:-.15px}
 #modal.v3hubOn{align-items:flex-end}
 /* v3.38 UI 점검: 결과창 보조 버튼 2개(다시 도전·매장 관리)를 한 줄로 — 큰 버튼 3단이 화면 40%를 덮어 '다음 목표'가 가려지던 것 */
 #modal #mbox .v338row{display:flex;gap:6px;margin-top:6px}
+/* v3.38 중독성: 결과창 '받은 보상' 칩 */
+#v319rw .v338chips{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
+#v319rw .v338chips .c{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;padding:7px 9px;border-radius:12px;background:#fff8e6;border:1px solid rgba(214,168,72,.35)}
+#v319rw .v338chips .c i{grid-row:1/3;font-style:normal;font-size:20px;line-height:1}
+#v319rw .v338chips .c small{font:800 10.5px var(--b);color:#8a7350}
+#v319rw .v338chips .c b{font:900 13.5px var(--b);color:#3a2a10;letter-spacing:-.3px;white-space:nowrap}
+#v319rw .v338chips .c{padding:6px 7px!important;column-gap:4px!important}
+#v319rw .v338chips .c i{font-size:17px!important}
+#v319rw .v338sub{margin:6px 0 0;font:700 11px var(--b);color:#8a7a60}
+#v319rw .v338chips .c.pop{animation:v338pop .38s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes v338pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#v319rw .v338chips .c.pop{animation:none}}
 #modal #mbox .v338row>button{flex:1 1 0;width:auto!important;margin:0!important;min-height:42px!important;height:auto!important;padding:6px 8px!important;font-size:12.5px!important;line-height:1.2!important;white-space:normal}
 #modal #mbox.v3shell.v3hub{height:auto;margin-bottom:max(8px,env(safe-area-inset-bottom))}
 #modal #mbox.v3shell.v3hub .v3Body{flex:0 1 auto}
@@ -8039,6 +8051,12 @@ try{ const st=document.createElement('style'); st.textContent='#v311g{position:f
     if(!more){ more=document.createElement('details'); more.className='v319more'; more.innerHTML='<summary>자세히 보기 ▾</summary>'; body.appendChild(more);
       const bon=(body.innerText.match(/보너스 \$([\d,]+) 획득/)||[])[1]||'';
       const rw=document.createElement('div'); rw.className='v319blk'; rw.id='v319rw'; rw.innerHTML='<h5>받은 보상</h5><p>'+(bon?'💰 보너스 +$'+(+bon.replace(/,/g,'')).toLocaleString():'💰 오늘 번 돈은 바로 쓸 수 있어요')+'</p>';
+      /* v3.38 중독성: 보상 순간을 숫자 칩으로 — 오늘 번 돈·별·보너스·지갑을 한눈에(빈 카드 대신) */
+      try{ const nf=n=>Math.round(n).toLocaleString(); const st=(res?res.querySelectorAll('.b.stars .st.on').length:0); const rv=Math.max(0,+dayRev||0);
+        let sa='',sb=''; try{ const sg=STAGE_OF(S.day); sa=lvStageStars(sg); sb=lvStarNeed(sg); }catch(_){} void st; void rv;
+        const chips=[['👛','지갑','$'+nf(+S.money||0)],sb?['⭐','지점 별',Math.min(sa,sb)+'/'+sb]:null,bon?['🎁','보너스','+$'+(+bon.replace(/,/g,'')).toLocaleString()]:['🎁','보너스','받음 ✓']].filter(Boolean);   /* 위 4칸과 겹치지 않는 정보만 */
+        rw.innerHTML='<h5>받은 보상</h5><div class="v338chips">'+chips.map(c=>'<span class="c"><i>'+c[0]+'</i><small>'+c[1]+'</small><b>'+c[2]+'</b></span>').join('')+'</div>'+(bon?'':'<p class="v338sub">오늘 번 돈은 바로 쓸 수 있어요</p>');
+        setTimeout(()=>{ try{ rw.querySelectorAll('.v338chips .c').forEach((e,i)=>{ e.style.animationDelay=(i*0.09)+'s'; e.classList.add('pop'); }); }catch(_){} },30); }catch(_){}
       const ng=document.createElement('div'); ng.className='v319blk'; ng.id='v319ng'; const a=nextFac(), b2=stageGoal(); ng.innerHTML='<h5>다음 목표</h5><p>'+(a||b2||'⭐ 내일도 별 3개!')+(a&&b2?'<small>'+b2+'</small>':'')+'</p>';
       if(res){ res.after(rw); rw.after(ng); } else { body.prepend(ng); body.prepend(rw); } }
     const keep=new Set(['v319rw','v319ng']);
