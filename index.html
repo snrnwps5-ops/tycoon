@@ -1941,7 +1941,12 @@ body{font-family:var(--b);letter-spacing:-.15px}
 
 /* v3.39 그래픽(GPT 93차): 상단 HUD 두 줄을 얇고 차분하게 — 돈 36px, 일차·매출 줄 30px, 사이 4px, 크림 단색·얇은 선 (끄기 body.v339hudOff) */
 body:not(.v339hudOff) #hud #cashPill{height:36px!important;font-weight:700}
-body:not(.v339hudOff) #dayBar{top:calc(46px + env(safe-area-inset-top,0px))!important;height:30px!important;background:rgba(255,253,248,.96)!important;background-image:none!important;border:1px solid #e7e2d8!important;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
+body:not(.v339hudOff) #dayBar{top:calc(51px + env(safe-area-inset-top,0px))!important;height:30px!important;background:rgba(255,253,248,.96)!important;background-image:none!important;border:1px solid #e7e2d8!important;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
+
+/* v3.39 그래픽(GPT 94차): 손님 요청 말풍선 — 원 46px(+10%), 아이콘 38px(+15%), 흰 바탕·연회색 1.5px 테두리, 급할 때(v322h) 테두리 주황 */
+body.v318:not(.v339lbOff) .lb.mini{width:46px!important;height:46px!important;box-shadow:0 2px 5px rgba(0,0,0,.12)!important}
+body.v318:not(.v339lbOff) .lb.mini>.v322b{left:4px!important;top:4px!important;width:38px!important;height:38px!important;background-color:#fff!important;box-shadow:0 0 0 1.5px #dde5e8!important}
+body.v318:not(.v339lbOff) .lb.mini.v322h>.v322b{box-shadow:0 0 0 1.5px #f59e70!important}
 </style>
 </head>
 <body>
