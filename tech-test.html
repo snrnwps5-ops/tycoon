@@ -15822,6 +15822,9 @@ try{ if(QAMODE) qaBoot(); }catch(e){ try{ console.warn('qa boot',e); }catch(_){}
         '</div>';
       body.insertBefore(banner,body.firstChild);
       var dres=mb.querySelector('.dres'); if(dres) dres.style.display='none';
+      /* v3.38 UI: 보조 버튼 2개를 한 줄로 묶는다(v319hub는 조금 늦게 붙으므로 두 번 확인) */
+      var pair=function(){ try{ var r=document.getElementById('dRetry'), h=document.getElementById('v319hub'); if(!r||!h||r.parentNode.classList.contains('v338row')) return; var row=document.createElement('div'); row.className='v338row'; r.parentNode.insertBefore(row,r); row.appendChild(r); row.appendChild(h); }catch(_){} };
+      setTimeout(pair,60); setTimeout(pair,600);
       /* 코칭 상자를 카드로 */
       var kids=[].slice.call(body.children);
       for(var i=0;i<kids.length;i++){
