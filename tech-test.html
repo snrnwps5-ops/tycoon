@@ -8051,6 +8051,7 @@ function v264ResultInject(){
     var w=document.createElement('div'); w.id='v264Res'; w.innerHTML=h;
     var at=document.getElementById('v262Strip')||mb.querySelector('.dres');
     if(at&&at.parentNode) at.parentNode.insertBefore(w,at.nextSibling); else mb.insertBefore(w,mb.firstChild);
+    try{ const _t=mb.querySelector('.v3Body > .v3Res'); if(_t) _t.after(w); }catch(_){}   /* v3.39: 결과 정리(v308Order)보다 늦게 붙으면 '더 보기' 접기 안으로 들어가던 경쟁 — 항상 결과 카드 바로 아래 */
   }catch(e){ console.warn('v264 res inject',e); }
 }
 /* ---------------- 다음 한 줄 목표 ---------------- */
