@@ -1354,6 +1354,10 @@ body.title #v285boost,body.rep #v285boost,body.biz #v285boost{display:none!impor
 #v285boost{left:auto!important;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:7;
   width:60px;height:44px;flex-direction:column;gap:1px;align-items:center;justify-content:center;padding:0 3px}
 #v285boost b{font-size:9.5px;line-height:1.05;text-align:center;letter-spacing:-.3px;white-space:normal}
+/* v3.38 UI 점검: 9.5px → 11px(폰에서 읽히게), 칩 폭 60 → 68 */
+#v285boost{width:68px!important;height:48px!important}
+#v285boost b{font-size:11px!important;letter-spacing:-.4px}
+#v285boost .v313n{font-size:10px!important}
 #v285boost s{margin-top:1px}
 #v285boost i{width:3px;height:7px}
 #v285boost s.v313n{font:900 9.5px var(--b);color:#9a5a10;white-space:nowrap;margin-top:2px}
@@ -8314,7 +8318,7 @@ try{ const st=document.createElement('style'); st.textContent='#cashPill.pop{ani
   try{ const go=$('dayGo'); if(!go||$('bakRow')||S.day<3) return r; const now=Date.now(); if(S.bakAt&&now-S.bakAt<7*864e5) return r;
     const d=document.createElement('button'); d.id='bakRow'; d.style.cssText='display:block;width:100%;margin:6px 0;height:32px;border:0;border-radius:10px;font:900 12px var(--b);color:#2a3a5a;background:#e3ecfa';
     d.textContent='💾 백업하기 (다른 기기에서 이어하기) — 7일마다 권장';
-    d.onclick=e=>{ e.stopPropagation(); S.bakAt=Date.now(); try{ save(); }catch(_){} openSave(); };
+    d.onclick=e=>{ e.stopPropagation(); S.bakAt=Date.now(); try{ save(); }catch(_){} openSave(); try{ if(typeof dayState!=='undefined'&&dayState==='pre') window.__rts=1; }catch(_){} };   /* v3.38 루틴: 백업 창을 닫으면 출근 허브로 복귀 */
     const h2=$('mbox').querySelector('h2'); if(h2) h2.after(d); else go.before(d); }catch(e){} return r; }; })();
 /* ===== v2.53: 주간 목표 — 7일 동안 ★15 모으면 큰 보상 ===== */
 function wgWeek(){ return Math.floor((S.day||0)/7); }
