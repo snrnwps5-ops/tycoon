@@ -4658,7 +4658,8 @@ function v331Load(key){ V331.pr=V331.pr||{}; if(V331.pr[key]) return V331.pr[key
 /* v3.37 손님 AI 3D 다양화: Tripo로 만든 노란 후드 여성(girl) 추가. 할아버지 25% + 여성 30%, 같은 모델 3명 연속 금지 */
 var V337CK={last:[]};
 function v337CustKey(){ if(typeof v331On!=='function'||!v331On()) return null; if(window.__CUSTKEY!==undefined) return window.__CUSTKEY;
-  const r=Math.random(), GW=window.V337GIRL||0; const KS=['grandpa','gamer','girl','pink','biz','sunhat']; void GW; let k=r<0.70?KS[Math.min(5,Math.floor(r/0.70*6))]:null;   /* v3.38: AI 3D 손님 6종 균등, 합 70%(GPT 권장) */   /* 사용자: Tripo 여성 모델 보류(기존 모델이 더 나음) → 기본 0%, 테스트 때만 V337GIRL */ const L=V337CK.last;
+  const r=Math.random(), GW=window.V337GIRL||0; const KS=['grandpa','gamer','girl','pink','biz','sunhat']; void GW; const _P=(window.__V339CU!==false)?0.85:0.70; let k=r<_P?KS[Math.min(5,Math.floor(r/_P*6))]:null;   /* v3.39 그래픽(GPT 92차): AI 3D 손님 70→85% */
+    if(!k&&window.__V339CU!==false){ try{ if(typeof custs!=='undefined'&&custs.some(c=>c.st!=='leave'&&c.ch&&!c.ch._c3)) k=KS[Math.floor(Math.random()*6)]; }catch(_){} }   /* 기존 모델 손님은 한 화면에 최대 1명 */   /* v3.38: AI 3D 손님 6종 균등, 합 70%(GPT 권장) */   /* 사용자: Tripo 여성 모델 보류(기존 모델이 더 나음) → 기본 0%, 테스트 때만 V337GIRL */ const L=V337CK.last;
   if(k&&L.length>=2&&L[0]===k&&L[1]===k){ const o=KS.filter(x=>x!==k); k=o[Math.floor(Math.random()*o.length)]; }
   L.unshift(k||'-'); L.length=Math.min(L.length,2); return k; }
 var V331R={boss:{nk:[0.11,0.17],lg:[-0.17,-0.25],ax:[0.100,0.114],ay:[-0.24,-0.19,0.10,0.13],hy:-0.22,sh:[0.115,0.11],al:0.30,as:0.11,ac:0.30,st:1},
