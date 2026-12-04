@@ -10383,7 +10383,7 @@ try{
   /* v3.15c: GPT 교차 QA — 날짜별 3~5회 시뮬(능숙·무과금·GAP 8) 중앙값 매출/목표가 인천 0.99 · 뉴욕 0.63 · 본사 0.70이라
      지점 안의 날짜별 모양은 그대로 두고 지점 단위로 낮춰 1.2 근처에 맞춘다(DAY 12~23). 대구·부산·서울(1.2~1.6)은 유지.
      법인 손님 단가(baseGoal×6%)가 같이 줄지 않게 원래 목표를 goal0에 남겨 baseGoal이 그걸 쓴다. */
-  var V315_G={11:7000,12:9400,13:9780,14:10150,15:11290,16:16900,17:15750,18:9970,19:13400,20:27400,21:29700,22:25650};
+  var V315_G={11:6600,12:9400,13:9780,14:10150,15:11290,16:16900,17:15750,18:9970,19:13400,20:27400,21:29700,22:25650};
   for(var _k3 in V315_G){ var _d3=DAYS[+_k3]; if(_d3){ _d3.goal0=_d3.goal; _d3.goal=V315_G[_k3]; } }
 }catch(e){ console.warn('v3.01 goals',e); }
 
@@ -15654,7 +15654,7 @@ try{ if(QAMODE) qaBoot(); }catch(e){ try{ console.warn('qa boot',e); }catch(_){}
     try{
       var modal=document.getElementById('modal'), mb=document.getElementById('mbox');
       if(!modal||!mb) return;
-      mb.classList.remove('v3shell');
+      mb.classList.remove('v3shell'); mb.classList.remove('v3hub'); modal.classList.remove('v3hubOn');
       modal.classList.remove('hasrib');
       var type=v300Type(mb);
       var clear=(type==='result')?/클리어/.test(txt(mb.querySelector('h2'))):false;
@@ -15713,7 +15713,7 @@ try{ if(QAMODE) qaBoot(); }catch(e){ try{ console.warn('qa boot',e); }catch(_){}
     var moved=[].slice.call(footEl.children).filter(function(n){ return n!==go; })
       .concat([].slice.call(foot.children).filter(function(n){ return n!==footEl; }));
     for(var m=0;m<moved.length;m++) body.appendChild(moved[m]);
-    mb.classList.add('v3shell');
+    mb.classList.add('v3shell'); mb.classList.add('v3hub'); try{ document.getElementById('modal').classList.add('v3hubOn'); }catch(_){}
     if(!go.querySelector('svg')) go.insertAdjacentHTML('afterbegin',S3.play);
     /* 지점 → 3대 매니저 → 부문별 준비를 최상단으로 */
     function group(el){
