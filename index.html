@@ -2315,7 +2315,7 @@ function v296CsBuild(list,group,y){ try{
     var m=new THREE.InstancedMesh(geo,mat,list.length), d=new THREE.Object3D();
     for(var i=0;i<list.length;i++){ var q=list[i];
       d.position.set(q[0],(y==null?0.0965:y),q[1]); d.rotation.set(-Math.PI/2,0,0);
-      d.scale.set(q[2]*2,q[3]*2,1); d.updateMatrix(); m.setMatrixAt(i,d.matrix); }
+      const _k339=(window.__V339GR!==false)?1.1:1; d.scale.set(q[2]*2*_k339,q[3]*2*_k339,1);   /* v3.39 GPT 90차: 접촉 그림자 반경 +10% */ d.updateMatrix(); m.setMatrixAt(i,d.matrix); }
     m.instanceMatrix.needsUpdate=true; m.castShadow=false; m.receiveShadow=false; m.renderOrder=1; m.frustumCulled=false; m.visible=!!V296CS.on;
     (group||scene).add(m); return m;
   }catch(e){ return null; } }
@@ -3250,6 +3250,9 @@ if(window.__V339TB!==false) try{ [[T1,-1.25,0.2],[T2,4.25,0.2],[T3,-2.4,3.8]].fo
   G.children.forEach(function(m){ if(!m.isMesh) return; const p=m.position; if(p.y<=top+0.004||Math.abs(p.z-cz)>0.36) return;
     let a=ax[0]; ax.forEach(function(v){ if(Math.abs(p.x-v)<Math.abs(p.x-a)) a=v; }); if(Math.abs(p.x-a)>0.42) return;
     p.x=a+(p.x-a)*k; p.z=cz+(p.z-cz)*k; p.y=top+(p.y-top)*k; m.scale.multiplyScalar(k); }); }); }catch(e){ console.warn('v339tb',e); }
+/* v3.39 그래픽(GPT 90차): 판매대 하부 받침 명도 -8% — 상판과 분리되고 바닥에 붙어 보이게(재질 종류는 그대로, 이 받침만 복제) */
+if(window.__V339GR!==false) try{ [T1,T2,T3].forEach(function(G){ G.children.forEach(function(m){ if(!m.isMesh||!m.material||m.material.isMeshBasicMaterial||!m.material.color) return; const p=m.position; if(p.y>0.55||p.y<0.15) return; if(m.geometry&&m.geometry.parameters&&m.geometry.parameters.height!=null&&m.geometry.parameters.height<0.3) return;
+  m.material=m.material.clone(); const h={}; m.material.color.getHSL(h); m.material.color.setHSL(h.h,h.s,h.l*0.92); }); }); }catch(e){}
 // repair intake sign (right) — v2.61: 수리 공간은 매장 밖 '수리실'로 분리. 매장에는 안내판만 둔다.
 const REPG=new THREE.Group(); scene.add(REPG);
 { rbox(2.0,0.05,1.0,'#12321f',6.9,0.04,-3.2,REPG,0.03);
