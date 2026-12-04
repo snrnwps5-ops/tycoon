@@ -1947,6 +1947,18 @@ body:not(.v339hudOff) #dayBar{top:calc(51px + env(safe-area-inset-top,0px))!impo
 body.v318:not(.v339lbOff) .lb.mini{width:46px!important;height:46px!important;box-shadow:0 2px 5px rgba(0,0,0,.12)!important}
 body.v318:not(.v339lbOff) .lb.mini>.v322b{left:4px!important;top:4px!important;width:38px!important;height:38px!important;background-color:#fff!important;box-shadow:0 0 0 1.5px #dde5e8!important}
 body.v318:not(.v339lbOff) .lb.mini.v322h>.v322b{box-shadow:0 0 0 1.5px #f59e70!important}
+
+/* v3.39 그래픽(GPT 95차): 하단 메뉴 통일 — 52×58·간격 6·모서리 14·역할색 단색(채도 -10%)·그림자 0 2px 5px .12, 광택 제거 (끄기 body.v339bbOff) */
+body:not(.v339bbOff) #bbar{gap:6px!important}
+body:not(.v339bbOff) #bbar .bb{width:52px!important;height:58px!important;border-radius:14px!important;background-image:none!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:0 2px 5px rgba(0,0,0,.12)!important}
+body:not(.v339bbOff) #bbar .bb::before{width:26px!important;height:26px!important}
+body:not(.v339bbOff) #bbar .bb.g{background-color:#2fb39a!important}
+body:not(.v339bbOff) #bbar .bb.p{background-color:#9a84df!important}
+body:not(.v339bbOff) #bbar .bb.o{background-color:#f2a55c!important}
+body:not(.v339bbOff) #bbar .bb.t{background-color:#3fbcab!important}
+body:not(.v339bbOff) #bbar .bb.b{background-color:#6c9edc!important}
+body:not(.v339bbOff) #bbar .bb b,body:not(.v339bbOff) #bbar .bb span{font-size:11px!important;font-weight:700!important;white-space:nowrap}
+body:not(.v339bbOff) #bbar #upBtn,body:not(.v339bbOff) #bbar #upBtn span{font-family:var(--b)!important;font-size:11px!important;font-weight:700!important;letter-spacing:-.3px}
 </style>
 </head>
 <body>
