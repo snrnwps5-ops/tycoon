@@ -8132,7 +8132,7 @@ try{ const st=document.createElement('style'); st.textContent='#v311g{position:f
     const keep=new Set(['v319rw','v319ng']);
     [...body.children].forEach(c=>{ if(c===more||c===res||keep.has(c.id)) return; more.appendChild(c); });
     const cta=document.getElementById('resCta'), dn0=document.getElementById('dNext');
-    if(cta&&dn0&&!document.getElementById('v319hub')&&!document.body.classList.contains('v319e')){ const hb=document.createElement('button'); hb.id='v319hub'; hb.type='button'; hb.textContent='🏢 매장 관리 먼저 (상자·지점·본사)'; hb.style.cssText='width:100%;min-height:44px;margin-top:6px;border:0;border-radius:12px;background:rgba(0,0,0,.06);color:#5a4a30;font:900 13px var(--b)'; cta.appendChild(hb);
+    if(cta&&dn0&&!document.getElementById('v319hub')&&!document.body.classList.contains('v319e')){ const hb=document.createElement('button'); hb.id='v319hub'; hb.type='button'; hb.textContent='🏢 매장 관리'; hb.title='상자·지점·본사'; hb.style.cssText='width:100%;min-height:44px;margin-top:6px;border:0;border-radius:12px;background:rgba(0,0,0,.06);color:#5a4a30;font:900 13px var(--b)'; cta.appendChild(hb);
       hb.onclick=function(e){ e.stopPropagation(); window.__v319hold=1; try{ sessionStorage.setItem('v319hold',String(Date.now())); }catch(_){} try{ sessionStorage.removeItem('v316auto'); }catch(_){} dn0._v319skip=1; dn0.click(); }; }
     const dn=document.getElementById('dNext'); if(dn&&!dn._v319){ dn._v319=1; dn.textContent='▶ 다음 영업'; dn.addEventListener('click',function(){ if(dn._v319skip){ dn._v319skip=0; return; } try{ sessionStorage.setItem('v316auto',String(Date.now())); }catch(_){} setTimeout(function(){ try{ v316AutoGo(); }catch(_){} },50); },true); }
   }catch(e){} };
