@@ -1489,6 +1489,8 @@ body{font-family:var(--b);letter-spacing:-.15px}
 #modal.v3hubOn{align-items:flex-end}
 /* v3.38 UI 점검: 결과창 보조 버튼 2개(다시 도전·매장 관리)를 한 줄로 — 큰 버튼 3단이 화면 40%를 덮어 '다음 목표'가 가려지던 것 */
 #modal #mbox .v338row{display:flex;gap:6px;margin-top:6px}
+#mbox .v287tabs.v338c button{min-height:38px;padding:6px 0}
+#mbox #ivOpen,#mbox [data-bag]{min-height:40px;padding:6px 8px!important}
 /* v3.38 중독성: 결과창 '받은 보상' 칩 */
 #v319rw .v338chips{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
 #v319rw .v338chips .c{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;padding:7px 9px;border-radius:12px;background:#fff8e6;border:1px solid rgba(214,168,72,.35)}
@@ -16513,10 +16515,14 @@ var V287=(function(){
   }
   function tabs(){
     try{
-      var h='<div class="v287tabs">', my=cur(), tb=crewTab();
+      /* v3.38 UI(GPT 81차): 직원 화면 상단 압축 — 열린 층이 1개면 층 탭을 숨기고(바꿀 층이 없음), 2개 이상이면 열린 층 + 다음 잠긴 층 1개(공사 바로가기)만 */
+      var nOpen=0; for(var q=0;q<nF();q++){ if(open(q)) nOpen++; }
+      if(nOpen<=1) return '';
+      var h='<div class="v287tabs v338c">', my=cur(), tb=crewTab(), shownLk=false;
       for(var i=0;i<nF();i++){
         var op=open(i);
-        h+='<button data-v287f="'+i+'" class="'+(tb===i?'on':'')+(op?'':' lk')+'">'+(i+1)+'F</button>';
+        if(!op){ if(shownLk) continue; shownLk=true; }
+        h+='<button data-v287f="'+i+'" class="'+(tb===i?'on':'')+(op?'':' lk')+'">'+(op?'':'🔒')+(i+1)+'F</button>';
       }
       return h+'</div>';
     }catch(e){ return ''; }

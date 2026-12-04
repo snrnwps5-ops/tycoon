@@ -14951,10 +14951,14 @@ var V287=(function(){
   }
   function tabs(){
     try{
-      var h='<div class="v287tabs">', my=cur(), tb=crewTab();
+      /* v3.38 UI(GPT 81차): 직원 화면 상단 압축 — 열린 층이 1개면 층 탭을 숨기고(바꿀 층이 없음), 2개 이상이면 열린 층 + 다음 잠긴 층 1개(공사 바로가기)만 */
+      var nOpen=0; for(var q=0;q<nF();q++){ if(open(q)) nOpen++; }
+      if(nOpen<=1) return '';
+      var h='<div class="v287tabs v338c">', my=cur(), tb=crewTab(), shownLk=false;
       for(var i=0;i<nF();i++){
         var op=open(i);
-        h+='<button data-v287f="'+i+'" class="'+(tb===i?'on':'')+(op?'':' lk')+'">'+(i+1)+'F</button>';
+        if(!op){ if(shownLk) continue; shownLk=true; }
+        h+='<button data-v287f="'+i+'" class="'+(tb===i?'on':'')+(op?'':' lk')+'">'+(op?'':'🔒')+(i+1)+'F</button>';
       }
       return h+'</div>';
     }catch(e){ return ''; }
