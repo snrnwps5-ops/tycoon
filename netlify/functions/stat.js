@@ -47,6 +47,7 @@ exports.handler = async function (event) {
     const now = Date.now(), key = 'u2/' + uid;
     let u = null; try { u = await store.get(key, { type: 'json' }); } catch (e) { u = null; }
     u = u || { f: now, n: 0, p: 0, d: 0, s: 0, st: 0 };
+    if (u.d0 == null) u.d0 = int(b.d, 0, 999);   /* v3.39: 처음 본 일차 — 옛 저장으로 들어온 사람(d0>1)과 새로 시작한 사람을 구분 */
     u.l = now; u.d = Math.max(u.d || 0, int(b.d, 0, 999)); u.s = Math.max(u.s || 0, int(b.stg, 0, 20)); u.st = Math.max(u.st || 0, int(b.st, 0, 9999));
     if (ev === 'sess') u.n = (u.n || 0) + 1; else u.p = (u.p || 0) + 1;
     await store.setJSON(key, u);
@@ -61,6 +62,9 @@ exports.handler = async function (event) {
     const quit = users.filter(u => now - u.l > 3 * DAY);           // 3일 넘게 안 들어온 사람 = 이탈로 본다
     const hist = {}; quit.forEach(u => { hist[u.d] = (hist[u.d] || 0) + 1; });
     const reach = {}; for (let d = 1; d <= 30; d++) reach[d] = users.filter(u => u.d >= d).length;
+    const fresh = users.filter(u => u.d0 != null && u.d0 <= 1);   /* v3.39: 처음부터 시작한 사람만 */
+    const reachNew = {}; for (let d = 1; d <= 30; d++) reachNew[d] = fresh.filter(u => u.d >= d).length;
+    const playedNew = fresh.filter(u => (u.p || 0) > 0).length;
     const stage = {}; users.forEach(u => { stage[u.s] = (stage[u.s] || 0) + 1; });
     return reply(200, {
       설명: '게임 일차(d)는 0부터. 이탈 = 3일 넘게 안 들어온 사람. 이탈_일차별: 그 사람들이 마지막으로 도달한 일차.',
@@ -70,6 +74,7 @@ exports.handler = async function (event) {
       이탈_일차별: hist,
       일차_도달수: reach,
       최고매장별: stage,
+      신규_시작자: fresh.length, 신규_하루이상완료: playedNew, 신규_일차_도달수: reachNew,
       평균_접속횟수: users.length ? +(users.reduce((a, u) => a + (u.n || 0), 0) / users.length).toFixed(1) : 0,
       평균_플레이일수: users.length ? +(users.reduce((a, u) => a + (u.p || 0), 0) / users.length).toFixed(1) : 0
     });
