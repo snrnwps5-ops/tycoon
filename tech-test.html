@@ -2435,7 +2435,7 @@ function spawnCust(){ if(dayState!=='run') return; try{ if(typeof V287!=='undefi
   if(type==='ret'){ const r=Math.random(), early=S.day<7; c.sub=early?(r<0.45?'trade':r<0.8?'lost':'gift'):(r<0.25?'trade':r<0.45?'lost':r<0.6?'gift':''); const QS={trade:TRADEQ,lost:LOSTQ,gift:GIFTQ}[c.sub]||RETQ; c.rq=QS[Math.floor(Math.random()*QS.length)]; c.want=(typeof v278Want==='function')?v278Want():'pwl'[Math.floor(Math.random()*3)]; }
   if(type==='buy'){ const BQ=pickBuyQ(); c.bq=BQ.q; c.bqC=BQ.combo; }
   if(leadOn('sales')){ c.patMax=Math.round(c.patMax*1.08); c.pat=c.patMax; }
-  if(v336NewBranchDay()){ c.patMax=Math.round(c.patMax*((window.__T&&window.__NBPAT!=null)?window.__NBPAT:1.2)); c.pat=c.patMax; }   /* v3.36 루틴(GPT 61차): 새 지점 첫날 적응 보너스 — 손님 인내심 ×1.2(서울·인천·뉴욕·본사 첫날만) */   /* v2.82: 세일즈 리드 — 손님 인내심 +8% */
+  if(v336NewBranchDay()){ c.patMax=Math.round(c.patMax*((window.__T&&window.__NBPAT!=null)?window.__NBPAT:((S.day|0)===8?1.32:1.2))); c.pat=c.patMax; }   /* v3.38 루틴(GPT 80차 A/B): 서울 DAY9만 ×1.1 추가(총 ×1.32) — GAP12 중앙 0.97·2/5 → 1.04·3/5 */   /* v3.36 루틴(GPT 61차): 새 지점 첫날 적응 보너스 — 손님 인내심 ×1.2(서울·인천·뉴욕·본사 첫날만) */   /* v2.82: 세일즈 리드 — 손님 인내심 +8% */
   if(dayEv==='rain'){ c.pat=c.patMax=Math.round(c.patMax*1.4); } if(S.mercyD===S.day){ c.pat=c.patMax=Math.round(c.patMax*1.15); } if(S.promo==='vip'){ c.pat=c.patMax=Math.max(10,Math.round(c.patMax*0.8)); } if(S.up.chk){ c.pat=c.patMax=c.patMax*(1+0.08*S.up.chk); }
   /* v2.3: 특수 손님 3종 (⏰ 급한 / 📖 설명 원하는 / 🔥 에스컬레이션) — 외형·연령은 건드리지 않고 말풍선으로만 구분 */
   const spCh=Math.min(0.30,0.12+0.012*Math.max(0,S.day-1));
