@@ -1938,6 +1938,10 @@ body{font-family:var(--b);letter-spacing:-.15px}
 #load .ldMid{flex:1 1 auto!important;justify-content:flex-end!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 7vh)!important}
 #load .s{display:inline-block;background:rgba(255,255,255,.8);border-radius:999px;padding:3px 12px;margin-top:10px!important}
 #tGear,#tOpt,#title #tSet,#title .tset{background:rgba(255,255,255,.75)!important;color:#2a2a6a!important;border:1.5px solid #fff!important}
+
+/* v3.39 그래픽(GPT 93차): 상단 HUD 두 줄을 얇고 차분하게 — 돈 36px, 일차·매출 줄 30px, 사이 4px, 크림 단색·얇은 선 (끄기 body.v339hudOff) */
+body:not(.v339hudOff) #hud #cashPill{height:36px!important;font-weight:700}
+body:not(.v339hudOff) #dayBar{top:calc(46px + env(safe-area-inset-top,0px))!important;height:30px!important;background:rgba(255,253,248,.96)!important;background-image:none!important;border:1px solid #e7e2d8!important;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
 </style>
 </head>
 <body>
