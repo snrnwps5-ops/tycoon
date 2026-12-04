@@ -920,6 +920,21 @@ body:not(.v339enOff) #shopBtn em{opacity:.75}
 #modal.v339f #mbox.v339h .vStats .vStat+.vStat{border-left:1px solid #e8e8e8!important}
 #modal.v339f #mbox.v339h #v275chPrep .row{padding:9px 0}
 #modal.v339f #mbox.v339h #v275chPrep .row u{background:none;border:0;padding:0;color:#1d7a4a;font-size:12px}
+
+/* v3.39 그래픽: 결과창도 허브와 같은 플랫 스킨(GPT 87~89차 방향) — 헤더는 초록 유지(성공=초록 의미), 금테·광택 제거 */
+#modal.v339f #mbox.v339r .v3Head.win{background:#1f8f66!important}
+#modal.v339f #mbox.v339r .v3Head.lose,#modal.v339f #mbox.v339r .v3Head.fail{background:#8a5a2b!important}
+#modal.v339f #mbox.v339r .v3Banner{background-image:none!important;background-color:#effaf3!important;border:1px solid #bfe6cc!important;box-shadow:none!important;border-radius:12px!important}
+#modal.v339f #mbox.v339r .v3Banner:not(.ok){background-color:#fff4ec!important;border-color:#f3cfae!important}
+#modal.v339f #mbox.v339r .v3Board>*{background-image:none!important;background-color:#fff!important;border:1px solid #e3e7ee!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(0,0,0,.06)!important}
+#modal.v339f #mbox.v339r .v319blk{border:1px solid #e3e7ee!important;box-shadow:0 2px 8px rgba(0,0,0,.06)!important;border-radius:12px!important}
+#modal.v339f #mbox.v339r #resCta{background:#f5f7fa!important;background-image:none!important}
+#modal.v339f #mbox.v339r #resCta button,#modal.v339f #mbox.v339r .v338row>button{background-image:none!important;box-shadow:0 2px 0 rgba(0,0,0,.12)!important;border-radius:14px!important}
+#modal.v339f #mbox.v339r #dNext{background-color:#f08a1c!important}
+#modal.v339f #mbox.v339r #dNext:before,#modal.v339f #mbox.v339r #dNext:after,#modal.v339f #mbox.v339r #resCta button:before,#modal.v339f #mbox.v339r #resCta button:after{display:none!important}
+#modal.v339f #mbox.v339r .v3Head .hi{background:rgba(255,255,255,.18)!important}
+#modal.v339f #mbox.v339r #dRetry{background-color:#e7ebf1!important;color:#3a4558!important}
+#modal.v339f #mbox.v339r #v319hub{background-color:#1f8f8a!important;color:#fff!important}
 </style>
 <style id="v284ui">
 /* =========================================================================
@@ -17543,7 +17558,7 @@ try{ (function(){ var el=document.getElementById('rooms'); if(!el) return; el.ad
 </script>
 <script>/* v3.39 그래픽: 허브(영업 시작 버튼이 있는 창)면 플랫 스킨 클래스 — 허브 경로가 두 갈래라 DOM으로 판별 */
 (function(){ try{ const m=document.getElementById('modal'), b=document.getElementById('mbox'); if(!m||!b||!window.MutationObserver) return;
-  const f=function(){ const on=window.__V339HUB!==false&&m.classList.contains('on')&&!!b.querySelector('#v262Go,#dayGo')&&!!b.querySelector('.v3Head'); m.classList.toggle('v339f',on); b.classList.toggle('v339h',on); };
+  const f=function(){ const isHub=!!b.querySelector('#v262Go,#dayGo')&&!!b.querySelector('.v3Head'), isRes=!!b.querySelector('.v3Res,#resCta'); const on=window.__V339HUB!==false&&m.classList.contains('on')&&(isHub||isRes); b.classList.toggle('v339r',on&&isRes&&!isHub); m.classList.toggle('v339f',on); b.classList.toggle('v339h',on); };
   new MutationObserver(f).observe(b,{childList:true}); new MutationObserver(f).observe(m,{attributes:true,attributeFilter:['class']}); f(); }catch(e){} })();
 </script>
 </body>
