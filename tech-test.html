@@ -12278,7 +12278,7 @@ function v267RankLoad(){
 }
 function v267RankSend(){
   try{
-    if(QAMODE){ toast('QA 모드에서는 주간 랭킹에 등록하지 않아요',2.6); return; }   /* v2.90: QA 판이 실제 랭킹(w2/)에 올라가지 않게 */
+    if(QAMODE||window.__T){ toast('QA 모드에서는 주간 랭킹에 등록하지 않아요',2.6); return; }   /* v3.38 출시 점검: ?test=1 테스트 훅으로 조작한 매출이 실제 랭킹에 올라가지 않게 */   /* v2.90: QA 판이 실제 랭킹(w2/)에 올라가지 않게 */
     var inp=$('v267Nick'), nick=String((inp&&inp.value)||'').trim().replace(/\s+/g,' ').slice(0,12);
     var bad=v267NickBad(nick); if(bad){ toast(bad,2.6); return; }
     var rev=v267WeekRev();
