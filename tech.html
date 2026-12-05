@@ -1959,6 +1959,11 @@ body:not(.v339bbOff) #bbar .bb.t{background-color:#3fbcab!important}
 body:not(.v339bbOff) #bbar .bb.b{background-color:#6c9edc!important}
 body:not(.v339bbOff) #bbar .bb b,body:not(.v339bbOff) #bbar .bb span{font-size:11px!important;font-weight:700!important;white-space:nowrap}
 body:not(.v339bbOff) #bbar #upBtn,body:not(.v339bbOff) #bbar #upBtn span{font-family:var(--b)!important;font-size:11px!important;font-weight:700!important;letter-spacing:-.3px}
+
+/* v3.39 버그(UI): 재고 품목 줄에 '남은 영업·퀵' 안내가 가운데 끼어 375px에서 품목 이름이 세로로 찌그러지던 것 — 안내는 아래 줄 전체 폭으로 */
+.ivr{flex-wrap:wrap}
+.ivr>.ivh{flex:1 1 auto;min-width:72px}
+.ivr>div:not(.ivh):not(.ivb){flex:1 0 100%;order:3;margin:2px 0 0!important}
 </style>
 </head>
 <body>
