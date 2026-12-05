@@ -4556,12 +4556,12 @@ try{ /* v3.22: 기분 이모지도 새 얼굴(시트9) */ }catch(e){}
 let V322NAV=null;
 function v322Nav(dt){ const on=dayState==='run'&&arrow.visible&&!(typeof titleOn!=='undefined'&&titleOn);
   const dx=arrow.position.x-player.pos.x, dz=arrow.position.z-player.pos.z, d=Math.hypot(dx,dz);
-  if(!V322NAV){ if(!on) return; const t=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h); g.fillStyle='#ffd23f'; g.strokeStyle='#ffffff'; g.lineWidth=10; g.lineJoin='round';
+  if(!V322NAV){ if(!on) return; const t=canvasTex((g,w,h)=>{ g.clearRect(0,0,w,h); const _n9=window.__V339SH!==false; g.fillStyle=_n9?'#66bfa8':'#ffd23f'; g.strokeStyle='#ffffff'; g.lineWidth=_n9?0.01:10; g.lineJoin='round';   /* v3.39 GPT 102차: 발밑 안내 화살표 차분한 청록·테두리 없음 */
       for(let i=0;i<2;i++){ const y=h*0.18+i*h*0.34; g.beginPath(); g.moveTo(w*0.16,y+h*0.34); g.lineTo(w*0.5,y); g.lineTo(w*0.84,y+h*0.34); g.lineTo(w*0.68,y+h*0.34); g.lineTo(w*0.5,y+h*0.17); g.lineTo(w*0.32,y+h*0.34); g.closePath(); g.stroke(); g.fill(); } },128,128);
-    V322NAV=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.95),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:0.95})); V322NAV.rotation.order='YXZ'; V322NAV.renderOrder=3; scene.add(V322NAV); }
+    V322NAV=new THREE.Mesh(new THREE.PlaneGeometry(window.__V339SH!==false?0.86:0.95,window.__V339SH!==false?0.86:0.95),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:0.95})); V322NAV.rotation.order='YXZ'; V322NAV.renderOrder=3; scene.add(V322NAV); }
   const show=on&&d>2.0; V322NAV.visible=show; if(!show) return;
   const ux=dx/d, uz=dz/d, k=performance.now()/1000, f=0.95+((k*1.6)%1)*0.35;
-  V322NAV.position.set(player.pos.x+ux*f,FLOOR_Y.gring+0.01,player.pos.z+uz*f); V322NAV.rotation.set(-Math.PI/2,Math.atan2(-ux,-uz),0,'YXZ'); V322NAV.material.opacity=0.95-((k*1.6)%1)*0.5; }
+  V322NAV.position.set(player.pos.x+ux*f,FLOOR_Y.gring+0.01,player.pos.z+uz*f); V322NAV.rotation.set(-Math.PI/2,Math.atan2(-ux,-uz),0,'YXZ'); V322NAV.material.opacity=(0.95-((k*1.6)%1)*0.5)*(window.__V339SH!==false?(d<3.0?1:0.79):1); }
 /* v3.22: 영상 레퍼런스 '또렷한 대비' — 1층은 하늘광·보조광을 줄이고 햇빛을 올려 그림자·입체감을 살린다. 노출은 살짝 내려 바닥이 하얗게 뜨지 않게.
    위층(fl>0)은 기존 v2.96 값 유지. 전후 캡처: col_A(기존) / col_B(이 값). */
 const V322L={sun:1.48,hemi:0.13,fill:0.19,exp:0.925};
