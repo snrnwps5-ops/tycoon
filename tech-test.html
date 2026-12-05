@@ -15997,9 +15997,13 @@ requestAnimationFrame(step);
 try{ (function(){ var el=document.getElementById('rooms'); if(!el) return; el.addEventListener('click',function(e){ try{ e.stopPropagation(); toast('만족도는 오늘 응대한 손님이 추천할 의향 점수예요 · 50 이상이면 다음 영업 손님이 15% 더 와요',3.6); }catch(_){} }); })(); }catch(e){}
 </script>
 <script>/* v3.39 그래픽: 허브(영업 시작 버튼이 있는 창)면 플랫 스킨 클래스 — 허브 경로가 두 갈래라 DOM으로 판별 */
+/* 메뉴 화면 버튼: 그라데이션 두 색의 평균을 단색으로(역할색 유지), 광택만 제거 */
+function v339FlatBtns(root){ try{ root.querySelectorAll('button:not([data-v339])').forEach(function(bt){ const bi=getComputedStyle(bt).backgroundImage; bt.setAttribute('data-v339','1'); if(bi.indexOf('linear-gradient')<0) return;
+  const cs=bi.match(/rgba?\([^)]+\)/g); if(!cs||cs.length<2) return; const n=cs.slice(0,2).map(function(x){ return x.match(/[\d.]+/g).map(Number); });
+  const mix=[0,1,2].map(function(i){ return Math.round(n[0][i]*0.4+n[1][i]*0.6); }); bt.style.setProperty('background','rgb('+mix.join(',')+')','important'); bt.style.setProperty('box-shadow','0 2px 5px rgba(0,0,0,.12)','important'); bt.setAttribute('data-v339','f'); }); }catch(e){} }
 (function(){ try{ const m=document.getElementById('modal'), b=document.getElementById('mbox'); if(!m||!b||!window.MutationObserver) return;
-  const f=function(){ const isHub=!!b.querySelector('#v262Go,#dayGo')&&!!b.querySelector('.v3Head'), isRes=!!b.querySelector('.v3Res,#resCta'); const on=window.__V339HUB!==false&&m.classList.contains('on')&&(isHub||isRes); b.classList.toggle('v339r',on&&isRes&&!isHub); m.classList.toggle('v339f',on); b.classList.toggle('v339h',on); };
-  new MutationObserver(f).observe(b,{childList:true}); new MutationObserver(f).observe(m,{attributes:true,attributeFilter:['class']}); f(); }catch(e){} })();
+  const f=function(){ const isHub=!!b.querySelector('#v262Go,#dayGo')&&!!b.querySelector('.v3Head'), isRes=!!b.querySelector('.v3Res,#resCta'); const on=window.__V339HUB!==false&&m.classList.contains('on')&&(isHub||isRes); b.classList.toggle('v339r',on&&isRes&&!isHub); const isMenu=window.__V339HUB!==false&&m.classList.contains('on')&&!isHub&&!isRes&&!!b.querySelector('.v3Head'); b.classList.toggle('v339m',isMenu); if(isMenu) v339FlatBtns(b); m.classList.toggle('v339f',on); b.classList.toggle('v339h',on); };
+  let _q=0; new MutationObserver(function(){ if(_q) return; _q=1; setTimeout(function(){ _q=0; f(); },0); }).observe(b,{childList:true,subtree:true}); new MutationObserver(f).observe(m,{attributes:true,attributeFilter:['class']}); f(); }catch(e){} })();
 </script>
 </body>
 </html>
