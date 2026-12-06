@@ -3448,8 +3448,9 @@ function inbLabel(sub){ const k=String(sub||''); if(k===inbLabKey&&INBLAB) retur
     const R=(x,y,ww,hh,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+ww,y,x+ww,y+hh,r); g.arcTo(x+ww,y+hh,x,y+hh,r); g.arcTo(x,y+hh,x,y,r); g.arcTo(x,y,x+ww,y,r); g.closePath(); };
     g.fillStyle=V335?'rgba(255,246,230,.94)':'rgba(17,24,39,.86)'; R(3,4,w-6,h-8,18); g.fill(); g.strokeStyle=V335?C335.mnM:'#ffb020'; g.lineWidth=5; R(3,4,w-6,h-8,18); g.stroke();
     g.textAlign='center'; g.textBaseline='middle';
-    g.fillStyle=V335?C335.pt:'#ffd23f'; g.font='bold 46px "Pretendard",sans-serif'; g.fillText('입고 구역',w/2,h*0.31);
-    g.fillStyle=V335?C335.ink:'#ffffff'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.fillText(k||'박스 → 선반',w/2,h*0.70); },384,150);
+    const _ib=V335&&window.__V339IB!==false;   /* v3.39 그래픽: 바닥 '입고 구역' 글자가 연보라라 375에서 안 읽힘 → 제목 #4a3aa8 900 52px, 둘째 줄 900 38px #2c2416. 끄기 __V339IB=false */
+    g.fillStyle=_ib?'#4a3aa8':(V335?C335.pt:'#ffd23f'); g.font=_ib?'900 52px "Pretendard",sans-serif':'bold 46px "Pretendard",sans-serif'; g.fillText('입고 구역',w/2,h*0.31);
+    g.fillStyle=_ib?'#2c2416':(V335?C335.ink:'#ffffff'); g.font=_ib?'900 38px "Noto Sans KR",sans-serif':'bold 34px "Noto Sans KR",sans-serif'; g.fillText(k||'박스 → 선반',w/2,h*0.70); },384,150);
   if(!INBLAB){ INBLAB=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.74),   /* v3.13: 바닥 '입고 구역' 표지 1.3배 — 폰에서 글자가 안 읽히던 것 */ new THREE.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));
     INBLAB.rotation.x=-Math.PI/2; INBLAB.position.set(DOCK.x,FLOOR_Y.dock+0.002,DOCK.z+0.50); INBLAB.renderOrder=3; scene.add(INBLAB); }
   else { INBLAB.material.map=lt; INBLAB.material.needsUpdate=true; } }
