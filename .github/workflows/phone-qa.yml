@@ -1,5 +1,7 @@
 name: phone-qa
 # 가상 아이폰(iPhone SE, 375×667)·안드로이드에서 실제 Safari/Chrome으로 게임을 열고 캡처·영상을 남긴다. 배포와 무관.
+permissions:
+  contents: write
 on:
   push:
     branches: [phone-qa]
@@ -33,6 +35,13 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with: { name: ios-shots, path: shots }
+      - name: push shots to branch
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q && git checkout -q -b phone-qa-shots-ios
+          git -c user.email=qa@ci -c user.name=phone-qa add -A && git -c user.email=qa@ci -c user.name=phone-qa commit -qm "shots ${{ github.run_id }}" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" phone-qa-shots-ios
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -59,3 +68,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-shots, path: shots }
+      - name: push shots to branch
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q && git checkout -q -b phone-qa-shots-android
+          git -c user.email=qa@ci -c user.name=phone-qa add -A && git -c user.email=qa@ci -c user.name=phone-qa commit -qm "shots ${{ github.run_id }}" || exit 0
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" phone-qa-shots-android
