@@ -12,11 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: serve
         run: nohup python3 -m http.server 8000 >/tmp/http.log 2>&1 &
-      - name: boot iPhone SE
+      - name: boot small iPhone (SE 없으면 16e)
         run: |
           xcrun simctl list devices available | grep -i "iPhone" | head -20
-          UDID=$(xcrun simctl list devices available | grep -i "iPhone SE" | head -1 | grep -oE '[0-9A-F-]{36}')
-          if [ -z "$UDID" ]; then UDID=$(xcrun simctl list devices available | grep -i "iPhone" | head -1 | grep -oE '[0-9A-F-]{36}'); fi
+          set +o pipefail
+          UDID=$(xcrun simctl list devices available | grep -iE "iPhone SE|iPhone 16e|iPhone 17e" | head -1 | grep -oE '[0-9A-F-]{36}' || true)
+          if [ -z "$UDID" ]; then UDID=$(xcrun simctl list devices available | grep -i "iPhone" | head -1 | grep -oE '[0-9A-F-]{36}' || true); fi
+          xcrun simctl list devices available | grep "$UDID" || true
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
           mkdir -p shots
