@@ -3264,10 +3264,10 @@ function addShelf(t,x,z,lock){ const g=new THREE.Group(); g.position.set(x,0,z);
     box(1.42,0.04,0.03,'#eef3f8',0,1.79,-0.24,g).material=basic('#eef3f8');
     [-0.62,0,0.62].forEach(function(px){ box(0.16,0.05,0.01,'#fffdf6',px,0.44,-0.24,g).material=basic('#fffdf6'); });
   }catch(e){}
-  ob(x-0.72,x+0.72,z-0.35,z+0.25);
+  const _sob=ob(x-0.72,x+0.72,z-0.35,z+0.25); if(lock) _sob.off=true;   /* v3.40 버그 제보(재고 채우러 가면 보이지 않는 벽): 잠긴(안 보이는) 선반도 충돌 상자가 켜져 있었음 */
   const so=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.34),new THREE.MeshBasicMaterial({map:canvasTex((gg,w,h)=>{ gg.fillStyle='#e8342a'; gg.fillRect(0,0,w,h); gg.fillStyle='#fff'; gg.font='bold 44px "Pretendard",sans-serif'; gg.textAlign='center'; gg.textBaseline='middle'; gg.fillText('품절 · 발주 필요',w/2,h/2+2); },256,72),transparent:true})); so.position.set(0,1.0,0.3); so.visible=false; g.add(so);
   const initN=(S.shelf&&typeof S.shelf[t]==='number')?S.shelf[t]:4;
-  const s={t,x,z,g,n:initN,max:9,tt:0,sm:[],on:!lock,so}; g.visible=!lock; SRC.push(s); layoutSrc(s); return s; }
+  const s={t,x,z,g,n:initN,max:9,tt:0,sm:[],on:!lock,so,ob:_sob}; g.visible=!lock; SRC.push(s); layoutSrc(s); return s; }
 function layoutSrc(s){ while(s.sm.length<s.n){ const j=s.sm.length; const m=makeItem(s.t); m.position.set(((j%3)-1)*0.42,[0.47,0.97,1.47][Math.floor(j/3)%3],0.05); if(s._lay) { m._pop=0.001; m.scale.setScalar(0.3); } s.g.add(m); s.sm.push(m); } s._lay=1; while(s.sm.length>s.n) s.g.remove(s.sm.pop()); if(s.so) s.so.visible=s.n===0&&S.inv[s.t]<=0; }
 /* v2.77: 폰/랩탑/워치 선반 간격 1.6m → 2.2m — 선반 사이(0.76m)로도 지나갈 수 있고, 붙어 보이지 않는다 */
 addShelf('p',-7.4,-9.9); addShelf('l',-4.8,-9.9); addShelf('w',-2.2,-9.9);
@@ -3655,6 +3655,7 @@ function padVisible(p){ if(p.fac&&(typeof titleOn!=='undefined'&&titleOn)) retur
 function applyUnlocks(){ const U=id=>S.unl.includes(id);
   REPG.visible=false;   /* v3.12 */
   SHB.g.visible=SHB.on=U('repair'); SHS.g.visible=SHS.on=U('repair'); SHC.g.visible=SHC.on=U('repair')&&STG>=1; SPOTS.filter(s=>s.type==='fix').forEach(s=>s.on=U('repair'));
+  [SHB,SHS,SHC].forEach(s=>{ if(s&&s.ob) s.ob.off=!s.on; });   /* v3.40: 수리 부품 선반이 안 보이면 충돌도 끈다(1지점 SHC 자리의 투명 벽) */
   SUPG.visible=U('support'); SPOTS.filter(s=>s.type==='sw').forEach(s=>s.on=U('support'));
   if(typeof SUPG_OB!=='undefined'&&SUPG_OB) SUPG_OB.off=!U('support');
   T2.visible=U('table2'); SPOTS.filter(s=>s.type==='buy'&&s.x>2).forEach(s=>s.on=U('table2'));
@@ -4895,8 +4896,18 @@ function repPaint(full){
   /* v3.12: 같은 내용이면 갈아끼우지 않는다(깜빡임 방지) · 선택 화면이 바뀔 때만 맨 위로 */
   const _html=head+sum+'<div class="rps">'+body+'</div>', _nav=(REP._lastSel!==REP.sel)||(REP._lastWork!==REP.work);
   if(_html===REP._lastHtml&&u.querySelector('.rps')){ REP.sig=repSig(); return; }
+  /* v3.40 버그 제보(수리 들어오면 너무 깜빡임): 남은 시간 글자·게이지 폭만 바뀌어도 화면 전체를 갈아끼우고 있었음 → 구조(태그·클래스)가 같으면 글자와 style만 제자리에서 고친다 */
+  try{ const _k=function(h){ return h.replace(/>[^<]*</g,'><').replace(/ style="[^"]*"/g,'').replace(/ class="[^"]*"/g,''); };
+    if(!_nav&&REP._lastHtml&&u.querySelector('.rps')&&_k(_html)===_k(REP._lastHtml)){
+      const tmp=document.createElement('div'); tmp.innerHTML=_html; try{ v288StripEmoji(tmp); }catch(_){}
+      const A=[], Bn=[]; (function w(x,o){ o.push(x); for(let c=x.firstChild;c;c=c.nextSibling) w(c,o); })(tmp,A); (function w(x,o){ o.push(x); for(let c=x.firstChild;c;c=c.nextSibling){ if(c.id==='v269RepCard'||c.id==='v262RepAI'||(c.classList&&c.classList.contains('v312bg'))) continue; w(c,o); } })(u,Bn);
+      if(A.length===Bn.length){ for(let q=1;q<A.length;q++){ const x=A[q], y=Bn[q]; if(x.nodeType===3){ if(y.nodeValue!==x.nodeValue) y.nodeValue=x.nodeValue; } else if(x.nodeType===1){ const st=x.getAttribute('style'); if(st!==y.getAttribute('style')){ if(st==null) y.removeAttribute('style'); else y.setAttribute('style',st); } const cl=x.getAttribute('class'); if(cl!==y.getAttribute('class')){ if(cl==null) y.removeAttribute('class'); else y.setAttribute('class',cl); } } }
+        REP._lastHtml=_html; REP.sig=repSig(); return; }
+    } }catch(_){}
   REP._lastHtml=_html; REP._lastSel=REP.sel; REP._lastWork=REP.work;
   u.innerHTML=_html;
+  /* v3.40 버그 제보(수리 들어오면 깜빡임): 화면을 갈아끼우면 배경(.v312bg)이 사라졌다가 0.25초 뒤 타이머가 다시 붙여서, 그 사이 뒤의 3D 화면이 비쳤음 → 갈아끼운 즉시 배경을 붙인다 */
+  try{ if(!u.querySelector('.v312bg')){ const d=document.createElement('div'); d.className='v312bg'; u.prepend(d); } }catch(_){}
   try{ v288StripEmoji(u); }catch(e){}
   if(!full||!_nav){ const l=u.querySelector('.rps'); if(l) l.scrollTop=sc; }
   try{ const hb=(u.querySelector('.rpsum')||u.querySelector('.rph')).getBoundingClientRect(), sb=u.querySelector('.rps').getBoundingClientRect(); REP.vp={top:hb.bottom,bot:sb.top}; }catch(_){}
@@ -7029,7 +7040,7 @@ function step(){ const now=performance.now(); let dt=(now-last)/1000;
   dt*=(window.__TS||1); last=now;
   /* v2.60: 설정·상점·재고·저장 같은 유틸리티 창이 떠 있는 동안에는 영업 시계·손님 스폰·인내심·민원이 흐르지 않는다.
      상담 퀴즈(quizOpen)는 의도된 긴장이라 제외한다. */
-  const paused=mgmtOpen(); if(paused) dt=0; time+=dt;
+  const paused=mgmtOpen(); if(paused){ try{ if(HUBSCAN.on) hubScanTick(dt); }catch(e){} dt=0; } time+=dt;   /* v3.40 버그: 검수 창(모달)이 열리면 게임이 일시정지돼 dt=0 → 스캔 바늘이 멈춰 있었음. 검수 바늘만 실제 시간으로 움직임 */
   try{ V287.bgTick(dt); }catch(e){}
   // player
   let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0), iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0); if(joy.on&&Math.hypot(joy.dx,joy.dy)>0.15){ ix=joy.dx; iz=joy.dy; tapStop(); } else if(!ix&&!iz){ const ti=tapInput(dt); if(ti){ ix=ti[0]; iz=ti[1]; } }
@@ -13668,6 +13679,7 @@ addEventListener('pagehide',offSave); document.addEventListener('visibilitychang
 addEventListener('pageshow',function(e){ try{ if(dayState==='run') v282Resume('pageshow'); }catch(_){} });
 try{ if(location.protocol==='file:'||/[?&]test=1/.test(location.search)) window.__T={get rev(){return dayRev},set rev(v){dayRev=v},set comp(v){dayComp=v},get comp(){return dayComp},set nps(v){dayNps=v},set revs(v){dayRevs=v},get st(){return dayState},set st(v){dayState=v},get dayT(){return dayT},set dayT(v){dayT=v},get combo(){return combo},set combo(v){combo=v},get money(){return money},STG:STG,dayCfg:d=>dayCfg(d),showResult:()=>showResult(),startDayModal:()=>startDayModal(),openCrew:()=>openCrew(),openDaily:()=>openDaily(),openDex:()=>openDex(),scoutPool:()=>scoutPool(),scoutNote:c=>scoutNote(c),lpCard:c=>lpCard(c),lpNext:()=>lpNext(),lvStageStars,lvStarNeed,lvTotalStars,lvWeekStars,walkTo:(o,dt,sp)=>walkTo(o,dt,sp),V3:(x,y,z)=>new THREE.Vector3(x,y,z),get OB(){return OB},get LPC(){return LPC},get MGRS(){return MGRS},get staff(){return staff},badgeAll:c=>v336BadgeAll(c),get badgeDbg(){ return V336BD; },get custs(){return custs},rsuStock:()=>rsuStock(),rsuVal:c=>rsuVal(c),poachOpen:o=>poachOpen(o),poachPick:()=>poachPick(),poachChance:c=>poachChance(c),mkt:()=>mkt(),mktRivals:()=>mktRivals(),mktScoutOpen:o=>mktScoutOpen(o),mktSpawnMul:()=>mktSpawnMul(),inbox:()=>INBOX,expBuy:()=>expBuy(),get BIZ(){return BIZ},bizS:()=>bizS(),bizOpen:()=>bizOpen(),bizClose:()=>bizClose(),bizNewDeal:(q,s)=>bizNewDeal(q,s),bizAct:(k,i)=>bizAct(k,i),bizTick:()=>bizTick(),bizHandoff:c=>bizHandoff(c),hrPool:()=>hrPool(),hrApply:a=>hrApply(a),hrRun:()=>hrRun(),openQuiz:c=>openQuiz(c),spawn:()=>spawnCust(),HARDK:()=>HARDK.slice(),baseGoal:d=>baseGoal(d),expCost:()=>expCost(),boxGet:()=>boxGet(),autoBuy:k=>autoBuy(k),autoLv:k=>autoLv(k),get cashVal(){return cashVal},set cashVal(v){cashVal=v},boxCap:()=>boxCap(),boxCollect:()=>boxCollect(),boxOffline:()=>boxOffline(),expUp:()=>expUp(),expPay:()=>expPay(),get EXV(){return EXV},get scene(){return scene},tapGo:(x,y)=>tapGo(x,y),get TAPM(){return TAPM},get player(){return player},get SRC(){return SRC},proj:(x,z)=>{ const v=new THREE.Vector3(x,0,z).project(cam); return [(v.x+1)/2*(VW||innerWidth),(1-v.y)/2*(VH||innerHeight)]; },quizTest:(t,q)=>{ quizOpen=true; openModal('<h2>'+(t||'테스트 상담')+'</h2>'+(q?'<p>'+q+'</p>':'')+quizBtns([{t:'오답',ok:0},{t:'정답',ok:1},{t:'오답2',ok:0}],['#5aa8ff','#2f6fd8','#1c3f9a'])); $('mbox').onclick=e=>{ const b=e.target.closest('[data-qa]'); if(!b) return; window.__qres=(window.__qres||[]).concat([b.textContent]); closeQuiz(); }; }}; }catch(e){}   /* v2.39: 자동 테스트용 훅 (tests/) */
 try{ if(window.__T) window.__T.free=function(r){ r=r||1.1; var out=[]; for(var x=-7.5;x<=7.5;x+=0.5) for(var z=-9;z<=6;z+=0.5){ var ok=OB.every(function(b){ return b.off|| x<b.x1-r||x>b.x2+r||z<b.z1-r||z>b.z2+r; }) && SPOTS.every(function(s){ return Math.hypot(s.x-x,s.z-z)>r+0.4; }) && PADS.every(function(p){ return Math.hypot(p.x-x,p.z-z)>r+0.3; }); if(ok) out.push([x,z]); } return {stg:STG,n:out.length,cells:out}; }; }catch(e){}
+try{ if(window.__T){ window.__T.hubScan=function(){ if(!S.dock) S.dock=[]; if(!S.dock.length) S.dock.push({t:Object.keys(IT)[0],q:5}); hubScanStart(0); return HUBSCAN.on; }; window.__T.hubPos=function(){ return HUBSCAN.pos; }; window.__T.floorInfo=function(){ return {fl:typeof curFloor!=='undefined'?curFloor:null}; }; } }catch(e){}   /* v3.40 테스트 훅(test=1·file 전용) */
 try{ if(window.__T) window.__T.spots=function(){ return SPOTS.map(function(s){ return (s.on?1:0)+(s.occ?2:0)+':'+s.type; }); }; }catch(e){}
 try{ if(window.__T) window.__T.fx={toast:toast,big:bigBanner,dayBan:v295DayBanner,combo:comboHit,v315:V315}; }catch(e){}
 try{
@@ -15908,13 +15920,18 @@ var V287=(function(){
     }catch(e){}
   }
   /* ---------- 층 이동 ---------- */
+  var V340F={n:0};
+  try{ if(window.__T) window.__T.V285=V285; }catch(e){}   /* 테스트 훅(test=1·file 전용) */
   function setFloor(i){
     i=Math.max(0,Math.min(nF()-1,i|0));
     if(!open(i)){ try{ V285.openBranch(stg()); }catch(e){} return 0; }
     var b=B(); if(b.f===i) return 1;
     /* v2.92: 층을 옮기면 이전 층 손님 · 피겨 · 타겟 · 점유를 모두 정리한다(1F~6F 캐시 전부) */
+    var _n1=0; try{ if(b.f===0) _n1=custs.filter(function(c){ return c&&c.st!=='lab'&&!c.labJ; }).length; }catch(e){}
     try{ purgeCust(); }catch(e){}
     try{ clearFigCache(); }catch(e){}
+    /* v3.40 버그 제보: 1층→2층→1층 오가면 손님이 다 사라져 매장이 텅 빔 → 1층을 떠날 때 있던 손님 수를 기억했다가, 1층으로 돌아오면 그 수만큼(최대 5명) 0.35초 간격으로 바로 다시 들어오게 */
+    try{ if(_n1>0) V340F.n=Math.min(5,_n1); if(i===0&&V340F.n>0){ var _k=V340F.n; V340F.n=0; for(var q=0;q<_k;q++) setTimeout(function(){ try{ if(B().f===0) spawnCust(); }catch(_){} },250+q*350); } }catch(e){}
     try{ FT2={}; }catch(e){}
     try{ if(!FS[i]) FS[i]={st:6,cap:8,sp:1.4,by:null}; }catch(e){}
     b.f=i; CH=null; B();
