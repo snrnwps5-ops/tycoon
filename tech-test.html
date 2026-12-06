@@ -2876,10 +2876,54 @@ function rFixTick(j,dt){
       return; }
     j.rt=0;
     var raw=t.pay+(t.part?10:0); if(j.diagOK) raw=Math.round(raw*1.25);
+    if(j.mgB) raw=Math.round(raw*j.mgB);   /* v3.40: 직접 수리 미니게임 보너스 */
     if(REP.work===j.id) REP.work=null;
     repCredit(j, raw, !!j.auto);
   }
 }
+/* v3.40 (사용자 요청 "수리실에서 할 게 없다" → 1안): 직접 수리 미니게임 — ① 뒷판 나사 4개 탭 ② 바늘이 초록 칸에 올 때 부품 끼우기.
+   한 번에 성공=즉시 완료+보상 30%, 두세 번째 성공=남은 시간 60% 단축+보상 15%, 실패·12초 초과=그냥 직접 수리(기존 속도). 게임 일시정지와 무관하게 실제 시간으로 움직인다 */
+function v340Mini(j){
+  j.mgDone=1;
+  let old=document.getElementById('v340mg'); if(old) old.remove();
+  const o=document.createElement('div'); o.id='v340mg';
+  o.innerHTML='<div class="mgc"><div class="mgt">🛠 직접 수리 · '+(typeof rDev==='function'?rDev(j):'기기')+'</div><div class="mgs" id="mgS">① 뒷판 나사 4개를 눌러 풀어요</div>'+
+    '<div class="mgp"><div class="mgph"><i class="mgsc" style="left:12%;top:8%"></i><i class="mgsc" style="right:12%;top:8%"></i><i class="mgsc" style="left:12%;bottom:8%"></i><i class="mgsc" style="right:12%;bottom:8%"></i><b class="mgpart" id="mgPart"></b></div></div>'+
+    '<div class="mgbar" id="mgBar" style="visibility:hidden"><i class="mgz" id="mgZ"></i><i class="mgn" id="mgN"></i></div>'+
+    '<div class="mgr"><button id="mgGo" style="visibility:hidden">끼우기</button><button class="gray" id="mgX">그냥 수리할게요</button></div><div class="mgtm" id="mgT"></div></div>';
+  document.body.appendChild(o);   /* repUI 안에 두면 repPaint가 innerHTML로 지워 버림 */
+  let left=4, phase=1, tries=0, pos=0.05, dir=1, zone=0.35+Math.random()*0.4, zw=0.09, t0=performance.now(), last=t0, alive=true;
+  const $$=id=>o.querySelector('#'+id), setS=x=>{ const e=$$('mgS'); if(e) e.textContent=x; };
+  const end=function(res){ if(!alive) return; alive=false;
+    if(res==='perfect'){ j.mgB=1.3; j.rt=Math.min(j.rt,0.06); try{ toast('✨ 완벽한 수리! 바로 완료 · 보상 +30%',2.4); snd('confirm',0.55,1.2); haptic(20); }catch(_){} }
+    else if(res==='good'){ j.mgB=1.15; j.rt*=0.4; try{ toast('👍 부품 교체 성공 · 남은 시간 60% 단축 · 보상 +15%',2.4); snd('confirm',0.5,1.05); }catch(_){} }
+    else { try{ toast('🛠 직접 수리로 계속해요 — 완료까지 이 화면에 있어 주세요',2.2); }catch(_){} }
+    o.classList.add('out'); setTimeout(function(){ try{ o.remove(); }catch(_){} try{ repPaint(true); }catch(_){} },260); };
+  o.querySelectorAll('.mgsc').forEach(function(sc){ sc.onclick=function(e){ e.stopPropagation(); if(phase!==1||sc.classList.contains('off')) return; sc.classList.add('off'); left--; try{ snd('ui',0.35,1.3+0.1*(4-left)); haptic(8); }catch(_){}
+    if(left<=0){ phase=2; setS('② 바늘이 초록 칸에 올 때 [끼우기]'); o.querySelector('.mgph').classList.add('open'); $$('mgBar').style.visibility='visible'; $$('mgGo').style.visibility='visible'; } }; });
+  $$('mgGo').onclick=function(e){ e.stopPropagation(); if(phase!==2) return; tries++;
+    if(Math.abs(pos-zone)<=zw){ phase=3; o.querySelector('.mgph').classList.add('done'); end(tries===1?'perfect':'good'); }
+    else { try{ snd('ui',0.4,0.55); haptic(28); }catch(_){} if(tries>=3){ setS('③ 아쉬워요 — 직접 수리로 이어서 해요'); end('fail'); } else { setS('② 다시! 남은 기회 '+(3-tries)+'번'); zone=0.3+Math.random()*0.5; } } };
+  $$('mgX').onclick=function(e){ e.stopPropagation(); end('fail'); };
+  (function loop(now){ if(!alive||!o.isConnected||!(typeof REP!=='undefined'&&REP.open)||j.st!=='wait'){ if(alive){ alive=false; try{ o.remove(); }catch(_){} } return; } const dt=Math.min(0.05,(now-last)/1000); last=now;
+    if(phase===2){ pos+=dir*0.75*dt; if(pos>0.95){ pos=0.95; dir=-1; } if(pos<0.05){ pos=0.05; dir=1; } const z=$$('mgZ'), n=$$('mgN'); if(z){ z.style.left=((zone-zw)*100)+'%'; z.style.width=(zw*200)+'%'; } if(n) n.style.left=(pos*100)+'%'; }
+    const el=(now-t0)/1000, tm=$$('mgT'); if(tm) tm.textContent=Math.max(0,12-el).toFixed(0)+'초';
+    if(el>12){ setS('시간이 지나서 직접 수리로 이어서 해요'); end('fail'); return; }
+    requestAnimationFrame(loop); })(t0);
+}
+(function(){ try{ const st=document.createElement('style'); st.textContent=
+  '#v340mg{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(30,24,14,.42);transition:opacity .25s}#v340mg.out{opacity:0}'+
+  '#v340mg .mgc{width:min(86vw,330px);background:#fffaf0;border-radius:18px;padding:14px 14px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-family:var(--b,sans-serif);text-align:center}'+
+  '#v340mg .mgt{font:800 15px/1.3 var(--b,sans-serif);color:#1f5f55}#v340mg .mgs{margin:6px 0 10px;font:700 13px/1.4 var(--b,sans-serif);color:#4a3a28}'+
+  '#v340mg .mgp{display:flex;justify-content:center}#v340mg .mgph{position:relative;width:120px;height:190px;border-radius:20px;background:#2c3440;border:4px solid #9aa6b4;transition:background .3s}'+
+  '#v340mg .mgph.open{background:#3d4a5a}#v340mg .mgph.done{background:#2f9e84}'+
+  '#v340mg .mgsc{position:absolute;width:34px;height:34px;margin:-6px;border-radius:50%;background:radial-gradient(circle,#e8edf2 40%,#8e9aa8 42%,#8e9aa8 52%,#e8edf2 54%);box-shadow:0 0 0 3px #f5c454;cursor:pointer;transition:transform .2s,opacity .2s}'+
+  '#v340mg .mgsc.off{transform:rotate(-200deg) scale(.4);opacity:0;pointer-events:none}'+
+  '#v340mg .mgpart{position:absolute;left:30px;right:30px;top:62px;height:58px;border-radius:8px;background:#5b6c80;opacity:0;transition:opacity .3s}#v340mg .mgph.open .mgpart{opacity:1;background:repeating-linear-gradient(90deg,#5b6c80 0 6px,#6d7f94 6px 12px)}#v340mg .mgph.done .mgpart{background:#f5c454}'+
+  '#v340mg .mgbar{position:relative;height:22px;margin:12px 4px 10px;border-radius:11px;background:#efe3c8;overflow:hidden}#v340mg .mgz{position:absolute;top:0;bottom:0;background:#7ccb8f}#v340mg .mgn{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#d6455f;border-radius:2px}'+
+  '#v340mg .mgr{display:flex;gap:8px}#v340mg .mgr button{flex:1;min-height:46px;border:0;border-radius:12px;background:#32B977;color:#fff;font:800 15px var(--b,sans-serif)}#v340mg .mgr button.gray{background:#d9d2c3;color:#4a3a28;font-size:13px}'+
+  '#v340mg .mgtm{margin-top:6px;font:700 12px var(--b,sans-serif);color:#9a7a5a}';
+  document.head.appendChild(st); }catch(e){} })();
 /* 인내심이 다 된 손님 — 수리 실패(제한시간 초과)로 지표에 남긴다 */
 function rJobOut(j){ repFail(j, j.needPart?'part':'time'); }
 /* 수리실 테이블 간판(LIVE) — 수리 중/대기/자리 수를 실시간 표시 */
@@ -3302,7 +3346,7 @@ function repAct(k,i,el){
   if(k==='back'){ REP.sel=null; repPaint(true); return; }
   /* v2.81: 진단 완료 → 착수 / 직접 수리(집중) / 손 떼기 */
   if(k==='start'){ const j=wait.find(x=>x.id===+i); if(j){ if(rStartFix(j)){ REP.work=j.id; REP.sel=null; try{ toast('🛠 수리를 시작했어요 — 이 화면에 있는 동안 진행이 빨라져요',2.6); snd('ui',0.4); }catch(_){} } else { try{ toast('📦 부품이 없어 착수할 수 없어요 — [부품 발주]를 먼저 눌러 주세요',2.8); }catch(_){} } } repPaint(true); return; }
-  if(k==='work'){ const j=wait.find(x=>x.id===+i); if(j&&j.ph==='fix'){ REP.work=j.id; REP.sel=null; try{ toast('🛠 직접 수리 중 — 완료까지 이 화면에 있어 주세요',2.4); snd('ui',0.35); }catch(_){} } repPaint(true); return; }
+  if(k==='work'){ const j=wait.find(x=>x.id===+i); if(j&&j.ph==='fix'){ REP.work=j.id; REP.sel=null; if(!j.mgDone&&window.__V340MG!==false){ try{ v340Mini(j); }catch(_){} } else { try{ toast('🛠 직접 수리 중 — 완료까지 이 화면에 있어 주세요',2.4); snd('ui',0.35); }catch(_){} } } repPaint(true); return; }
   if(k==='hold'){ REP.work=null; try{ toast('✋ 손을 뗐어요 — 진행이 멈추고 손님 제한시간만 줄어요',2.4); }catch(_){} repPaint(true); return; }
   if(k==='pick'){ const j=wait.find(x=>x.id===REP.sel), pk=el&&el.dataset?el.dataset.k:''; if(!j) return;
     const ok=repDiag(j,pk,false); REP.sel=null; if(ok&&j.ph==='fix') REP.work=j.id; repPaint(true); return; }
