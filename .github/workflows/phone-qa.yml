@@ -26,6 +26,8 @@ jobs:
           mkdir -p shots
       - name: run scenarios
         run: |
+          xcrun simctl openurl $UDID "http://localhost:8000/tech.html"; for T in 8 16 25 40; do sleep 8; xcrun simctl io $UDID screenshot shots/ios_direct_${T}s.png || true; done
+          xcrun simctl terminate $UDID com.apple.mobilesafari || true
           for SC in new seoul; do
             xcrun simctl openurl $UDID "http://localhost:8000/qa/phone.html?$SC#$SC"
             for T in 25 45 70 95 110 125; do sleep $(( T - ${PREV:-0} )); PREV=$T; xcrun simctl io $UDID screenshot shots/ios_${SC}_${T}s.png || echo shotfail; done
@@ -63,6 +65,7 @@ jobs:
             mkdir -p shots
             adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
             adb shell am set-debug-app --persistent com.android.chrome || true
+            adb shell am force-stop com.android.chrome; adb shell am start -a android.intent.action.VIEW -d "http://10.0.2.2:8000/tech.html" com.android.chrome; for T in 8 16 25 40; do sleep 8; adb exec-out screencap -p > shots/and_direct_${T}s.png; done
             for SC in new seoul; do adb shell am force-stop com.android.chrome; adb shell am start -a android.intent.action.VIEW -d "http://10.0.2.2:8000/qa/phone.html?$SC#$SC" com.android.chrome; for T in 25 45 70 95 110 125; do sleep 20; adb exec-out screencap -p > shots/and_${SC}_${T}s.png; done; done
       - uses: actions/upload-artifact@v4
         if: always()
