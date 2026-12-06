@@ -2822,10 +2822,15 @@ function v288Body(ch, head, f, o){
       v288Body(ch,head,f,o);
     }catch(e){ window.__FACEERR=(window.__FACEERR||0)+1; window.__FACEERRM=String(e&&e.message||e); } }
   playA(ch,'Idle',0); mixer.update(Math.random()); try{ v265Blob(ch); }catch(e){} return ch; }
+/* v3.39 그래픽(GPT 82차 A, 옛 모델 손님까지): 오래 기다리면 고개 두리번(인내 50%↓)·숙임(10%↓). 애니메이션 뒤에 더하므로 누적되지 않음 */
+function v339OldEmo(ch,dt){ if(ch.cu==null) ch.cu=(typeof custs!=='undefined'&&custs.find(x=>x.ch===ch))||0; const u=ch.cu; if(!u) return;
+  const f=((u.st==='wait'||u.st==='want')&&!u.claim)?Math.max(0,Math.min(1,u.pat/(u.patMax||1))):1; ch.em9=(ch.em9||0)+((f<0.5?1:0)-(ch.em9||0))*Math.min(1,dt*4); const e=ch.em9; if(e<0.01) return;
+  const d1=Math.max(0,Math.min(1,(0.5-f)/0.25)), d3=f<0.1?1:0, rm=(typeof V339RM==='function')&&V339RM(), k=performance.now()/1000;
+  if(!rm) ch.headB.rotation.y+=Math.sin(k*1.7+(ch.ph||0))*0.4*d1*e*(1-d3); ch.headB.rotation.x+=0.3*d3*e; }
 function animChar(ch,speed,dt,carry){ if(ch.eyeL){ ch.blinkT-=dt; if(ch.blinkT<=0){ ch.blinkT=2.4+Math.random()*4.2; ch.blinkK=1; }
   if(ch.blinkK>0){ ch.blinkK=Math.max(0,ch.blinkK-dt*5.5); const k=Math.max(0.10,Math.abs(Math.cos((1-ch.blinkK)*Math.PI))); for(let i=0;i<ch.eyeL.length;i++) ch.eyeL[i].scale.y=k; } }
   const mv=speed>0.3, run=speed>5; const n=mv?(carry?(run?'Run_Carry':'Walk_Carry'):(run?'Run':'Walk')):(carry?(ch.acts.Idle_Carry?'Idle_Carry':'Walk_Carry'):'Idle'); playA(ch,n);
-  const a=ch.acts[n]; if(a) a.timeScale=mv?Math.min(1.8,Math.max(0.7,speed/(run?6:3.2))):(n==='Walk_Carry'?0:1); ch.mixer.update(dt); if(V328&&ch.headB) ch.headB.scale.setScalar(1.13);   /* v3.28: 머리 13% 크게 — 치비 비율(애니메이션 뒤에 덮어쓴다) */
+  const a=ch.acts[n]; if(a) a.timeScale=mv?Math.min(1.8,Math.max(0.7,speed/(run?6:3.2))):(n==='Walk_Carry'?0:1); ch.mixer.update(dt); if(V328&&ch.headB) ch.headB.scale.setScalar(1.13); if(!mv&&ch.headB&&!ch._c3&&window.__V339EM!==false) try{ v339OldEmo(ch,dt); }catch(e){}   /* v3.28: 머리 13% 크게 — 치비 비율(애니메이션 뒤에 덮어쓴다) */
   /* v2.84: 경쾌한 통통 바운스 — 시간 기반 절대값이라 회전·위치가 누적되지 않는다(회전 누적 버그 재발 방지) */
   let y=0; if(ch.jump>0){ ch.jump=Math.max(0,ch.jump-dt*(V335?3.3:2.2)); y=Math.sin((1-ch.jump)*Math.PI)*(V335?0.2:0.4); }   /* GPT 53차: 성공 점프 0.4m→0.2m·0.3초 */
   ch.bT=(ch.bT||0)+dt;
