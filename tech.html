@@ -3300,7 +3300,16 @@ box(2.5,0.06,0.8,'#1d2433',-7.3,1.03,-2.4,PICKG); ob(-8.55,-6.05,-2.77,-2.03);
 }
 spot('pick',-7.9,-1.4,Math.PI); spot('pick',-6.7,-1.4,Math.PI); if(STG>=1) spot('pick',-5.5,-1.4,Math.PI);
 // sales table 1 (center) + table 2 (unlock)
-const SCRT=[['#5ad1ff','#2f6fd8'],['#ff9ad5','#b07aff'],['#ffd23f','#ff8a1a'],['#7bea62','#2faa45']].map(([a,b])=>canvasTex((g,w,h)=>{ const gr=g.createLinearGradient(0,0,w,h); gr.addColorStop(0,a); gr.addColorStop(1,b); g.fillStyle=gr; g.fillRect(0,0,w,h); g.fillStyle='rgba(255,255,255,.8)'; for(let k=0;k<6;k++) g.fillRect(8+(k%3)*22,10+Math.floor(k/3)*22,14,14); },64,128));
+const SCRT=[['#5ad1ff','#2f6fd8'],['#ff9ad5','#b07aff'],['#ffd23f','#ff8a1a'],['#7bea62','#2faa45']].map(([a,b])=>canvasTex((g,w,h)=>{ const gr=g.createLinearGradient(0,0,w,h); gr.addColorStop(0,a); gr.addColorStop(1,b); g.fillStyle=gr; g.fillRect(0,0,w,h); if(window.__V339SC===false){ g.fillStyle='rgba(255,255,255,.8)'; for(let k=0;k<6;k++) g.fillRect(8+(k%3)*22,10+Math.floor(k/3)*22,14,14); return; }
+   /* v3.39 그래픽(GPT 96차 보류분): 기기 화면을 '폰 화면'으로 읽히게 — 노치·상태바·둥근 앱 아이콘 3×3(색 점)·하단 독. 텍스처 수·재질 그대로 */
+   const rr=(x,y,ww,hh,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+ww,y,x+ww,y+hh,r); g.arcTo(x+ww,y+hh,x,y+hh,r); g.arcTo(x,y+hh,x,y,r); g.arcTo(x,y,x+ww,y,r); g.closePath(); g.fill(); };
+   g.fillStyle='rgba(10,20,40,.85)'; rr(w/2-10,3,20,6,3);
+   g.fillStyle='rgba(255,255,255,.85)'; g.fillRect(6,5,10,3); g.fillRect(w-16,5,10,3);
+   const IC=['#ff6b6b','#ffd166','#4ecdc4','#a78bfa','#ffffff','#7bdff2','#ff9f43','#c0e57a','#ff8fab'];
+   for(let k=0;k<9;k++){ const x=7+(k%3)*18, y=20+Math.floor(k/3)*20; g.fillStyle='rgba(255,255,255,.92)'; rr(x,y,14,14,4); g.fillStyle=IC[k]; g.beginPath(); g.arc(x+7,y+7,3.6,0,Math.PI*2); g.fill(); }
+   g.fillStyle='rgba(255,255,255,.35)'; rr(5,h-24,w-10,18,6);
+   for(let k=0;k<4;k++){ g.fillStyle='rgba(255,255,255,.95)'; rr(9+k*13,h-21,10,10,3); }
+  },64,128));
 const scrM=SCRT.map(t=>new THREE.MeshBasicMaterial({map:t}));
 function salesTable(x,z,g){ const TW=STG>=2?3.0:2.4; dispTable(TW,0.8,1.2,x,z,g);
   for(let k=0;k<3;k++){ const dx=(-0.75+k*0.75)*(TW/2.4);
