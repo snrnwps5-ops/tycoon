@@ -3207,7 +3207,8 @@ try{ const T2=(draw,w,h)=>canvasTex(draw,w,h), pl=(tex,w,h,x,y,z,ry)=>{ const m=
   if(STG===3){ /* 공항: 출발 안내판 + 수하물 카트 */
     const fb=T2((g,w,h)=>{ g.fillStyle='#10161f'; g.fillRect(0,0,w,h); g.fillStyle='#ffd23f'; g.font='bold 26px "Pretendard",monospace'; const R=[['TECH 101','GATE 1'],['GADGET 22','GATE 2'],['SMART 7','GATE 3']]; R.forEach((r,i)=>{ g.fillText(r[0],20,52+i*42); g.fillStyle='#7bea62'; g.fillText(r[1],w-140,52+i*42); g.fillStyle='#ffd23f'; }); },400,160);
     const _fy=window.__V339FB!==false?4.2:3.75;   /* v3.39 그래픽: 인천 출발 안내판이 커진 입구 간판 글자를 덮음 → 0.45m 위로(아래끝 3.6 > 간판 위끝 약 3.4). 끄기 __V339FB=false */
-    box(2.9,1.2,0.12,'#2a3240',0,_fy,7.78); pl(fb,2.7,1.06,0,_fy,7.85);
+    const _fk=window.__V339FB!==false?0.82:1;   /* 13:0x: 올린 안내판이 위쪽 판매대 앞끝을 가림 → 크기 ×0.82 */
+    box(2.9*_fk,1.2*_fk,0.12,'#2a3240',0,_fy-(1-_fk)*0.3,7.78); pl(fb,2.7*_fk,1.06*_fk,0,_fy-(1-_fk)*0.3,7.85);
     [[3.1,9.0],[-3.3,9.2]].forEach(([x,z],i)=>{ box(0.9,0.06,0.55,'#9aa4b2',x,0.3,z); box(0.06,0.9,0.55,'#9aa4b2',x-0.42,0.72,z); [[-0.3,-0.2],[0.3,0.2]].forEach(([dx,dz])=>cyl(0.07,0.07,0.06,'#2a2d38',x+dx,0.08,z+dz,null,10).rotation.x=Math.PI/2);
       box(0.6,0.42,0.4,['#e84a5f','#2f6fd8'][i],x+0.05,0.55,z); box(0.5,0.3,0.36,['#ffd23f','#7bea62'][i],x+0.08,0.9,z); try{ ob(x-0.5,x+0.5,z-0.32,z+0.32); }catch(e){} }); }
   if(STG===4){ /* 뉴욕: 극장식 전구 테두리 + 양옆 네온 스크린 */
