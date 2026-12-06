@@ -3355,11 +3355,12 @@ function salesTable(x,z,g){ const TW=STG>=2?3.0:2.4; dispTable(TW,0.8,1.2,x,z,g)
   try{ const tagx=x-TW/2+0.42, tagz=z+0.38;
     box(0.03,0.16,0.03,'#c9ced8',tagx,0.90,tagz,g);
     const tt=canvasTex(function(gg,w,h){ gg.fillStyle='#fff6e6'; gg.fillRect(0,0,w,h); gg.strokeStyle='#ffb3c8'; gg.lineWidth=5; gg.strokeRect(3,3,w-6,h-6);
-      gg.fillStyle='#e8617a'; gg.font='bold 30px "Pretendard",sans-serif'; gg.textAlign='center'; gg.textBaseline='middle'; gg.fillText('SALE',w/2,h/2-4);
-      gg.fillStyle='#9a7a5a'; gg.font='bold 15px "Noto Sans KR",sans-serif'; gg.fillText('오늘만 이 가격',w/2,h/2+18); },96,64);
+      const _sl=window.__V339SL!==false;   /* v3.39 그래픽: 판매대 SALE 카드가 375에서 분홍 점으로만 보임 → 작은 부제 빼고 SALE 900 40px #d6455f 한 줄, 카드 1.25배 */
+      gg.fillStyle=_sl?'#d6455f':'#e8617a'; gg.font=_sl?'900 40px "Pretendard",sans-serif':'bold 30px "Pretendard",sans-serif'; gg.textAlign='center'; gg.textBaseline='middle'; gg.fillText('SALE',w/2,_sl?h/2+2:h/2-4);
+      if(!_sl){ gg.fillStyle='#9a7a5a'; gg.font='bold 15px "Noto Sans KR",sans-serif'; gg.fillText('오늘만 이 가격',w/2,h/2+18); } },96,64);
     const tm=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.22),new THREE.MeshBasicMaterial({map:tt}));
-    tm.position.set(tagx,1.02,tagz); tm.rotation.y=0.10; g.add(tm);
-    const bk=box(0.35,0.23,0.015,'#ffffff',tagx,1.02,tagz-0.012,g); bk.rotation.y=0.10; }catch(e){}
+    tm.position.set(tagx,1.02,tagz); tm.rotation.y=0.10; g.add(tm); if(window.__V339SL!==false) tm.scale.setScalar(1.25);
+    const bk=box(0.35,0.23,0.015,'#ffffff',tagx,1.02,tagz-0.012,g); bk.rotation.y=0.10; if(window.__V339SL!==false) bk.scale.set(1.25,1.25,1); }catch(e){}
   return ob(x-TW/2-0.05,x+TW/2+0.05,z-0.65,z+0.65); }
 const T1=new THREE.Group(); scene.add(T1); const T1_OB=salesTable(-1.25,0.2,T1); spot('buy',-1.85,1.25,Math.PI); spot('buy',-0.65,1.25,Math.PI);
 const T2=new THREE.Group(); scene.add(T2); const T2_OB=salesTable(4.25,0.2,T2); spot('buy',3.65,1.25,Math.PI,true); spot('buy',4.85,1.25,Math.PI,true);
