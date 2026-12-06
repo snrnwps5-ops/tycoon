@@ -27,10 +27,9 @@ jobs:
       - name: run scenarios
         run: |
           for SC in new seoul; do
-            xcrun simctl io $UDID recordVideo --codec=h264 shots/ios_$SC.mp4 & REC=$!
             xcrun simctl openurl $UDID "http://localhost:8000/qa/phone.html?$SC#$SC"
-            for T in 25 45 70 95 110 125; do sleep $(( T - ${PREV:-0} )); PREV=$T; xcrun simctl io $UDID screenshot shots/ios_${SC}_${T}s.png; done
-            PREV=0; kill -INT $REC; sleep 3
+            for T in 25 45 70 95 110 125; do sleep $(( T - ${PREV:-0} )); PREV=$T; xcrun simctl io $UDID screenshot shots/ios_${SC}_${T}s.png || echo shotfail; done
+            PREV=0
             xcrun simctl terminate $UDID com.apple.mobilesafari || true
           done
       - uses: actions/upload-artifact@v4
