@@ -1271,7 +1271,10 @@ body.title #v285boost,body.rep #v285boost,body.biz #v285boost{display:none!impor
 .v287row .ic.pf{position:relative;width:38px;height:38px;padding:0;overflow:hidden;border-radius:12px;background:#e8eef8}
 .v287row .ic.pf u{display:block;width:100%;height:100%;background-image:url(crew_faces.jpg);background-repeat:no-repeat;background-size:300% 300%}
 .v287row .ic.pf i{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 8px/1 var(--b);font-style:normal;color:#fff;border:1.5px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-#modal .v287hd .v294bagb{flex:none;width:auto;margin:0;padding:5px 8px;font:900 10px var(--b);border-radius:9px;background:linear-gradient(#ffd76a,#e8a300);box-shadow:0 2px 0 #a06a00;color:#fff;min-height:0}
+#modal #mbox .v287hd .v294bagb{flex:none!important;width:auto!important;min-height:0!important;margin:0!important;padding:6px 10px!important;font:900 11px var(--b)!important}#mbox .v287hd>span{flex:1 1 auto;min-width:0}   /* v3.40: 가방 버튼이 줄 전체로 늘어나 '직원 아직 0명…' 글자가 세로로 한 글자씩 찍히던 문제 */
+#mbox .v287row .bt{display:flex!important;flex-direction:column!important;gap:4px!important;flex:none!important;width:88px!important}#mbox .v287row .bt button{width:100%!important;min-height:32px!important;padding:3px 6px!important;margin:0!important;font:900 11.5px/1.15 var(--b)!important;border-radius:10px!important}#mbox .v287row .bt button.v289fire{background:#ece6da!important;box-shadow:none!important;color:#a3453a!important;min-height:26px!important;font-size:10.5px!important}#mbox .v287row .tx{flex:1 1 auto;min-width:0;text-align:left}   /* v3.40: 층 직원 줄 버튼이 크게 세로로 쌓여 줄이 길고, 해고가 초록이던 것 정리 */
+#mbox button.v340all{display:block;width:100%;margin:4px 0 8px;min-height:44px;font:900 13px var(--b)}
+.v287hd .v294bagb{flex:none;width:auto;margin:0;padding:5px 8px;font:900 10px var(--b);border-radius:9px;background:linear-gradient(#ffd76a,#e8a300);box-shadow:0 2px 0 #a06a00;color:#fff;min-height:0}
 /* v2.94: 🎒 가방 */
 #modal .v294bag .v286card button{width:auto!important;display:inline-block;margin:4px 4px 0 0!important;padding:8px 10px!important;font:900 12px var(--b)!important}
 .v294sum{display:flex;gap:5px;margin:2px 0 7px}
@@ -16783,6 +16786,9 @@ var V287=(function(){
       });
       if(n.length<ch){
         h+='<div class="v287hd">채용 <small>빈자리 '+(ch-n.length)+'명</small></div>';
+        /* v3.40 사용자 제보("한 명씩 계속 뽑아야 해서 층 늘면 못 한다") → 빈자리 한 번에 채우기(직무는 적은 쪽부터 고르게) */
+        var _ac=0, _cn=ch-n.length; for(var _q=0;_q<_cn;_q++){ _ac+=Math.round(ROLE[RK[_q%RK.length]].hire*(1+0.35*i)); }
+        h+='<button class="go v340all" data-v287="hireAll" data-i="'+i+'" '+(money<Math.round(ROLE[RK[0]].hire*(1+0.35*i))?'disabled':'')+'>👥 빈자리 '+_cn+'명 한 번에 채용 · 약 $'+_ac.toLocaleString()+'</button>';
         RK.forEach(function(r){
           var R=ROLE[r], cost=Math.round(R.hire*(1+0.35*i));
           h+='<div class="v287row"><div class="ic">'+R.ic+'</div><div class="tx"><b>'+R.n+' 채용</b><small>급여 $'+R.wage+'/일 · 등급 C~SSS 무작위</small></div>'+
@@ -16848,6 +16854,14 @@ var V287=(function(){
       if(act==='build'){ e.preventDefault(); e.stopPropagation(); try{ closeModalUI(); }catch(_){} try{ V285.openBranch(stg()); }catch(_){} return; }
       if(act==='staff'){ e.preventDefault(); e.stopPropagation(); TAB=Math.max(0,i); try{ openCrew(); }catch(_){} return; }
       if(act==='inv'){ e.preventDefault(); e.stopPropagation(); try{ openModal(invPanel(i)); }catch(_){} return; }
+      if(act==='hireAll'){ e.preventDefault(); e.stopPropagation();
+        var got=0, why='';
+        for(var _g=0;_g<12;_g++){ var cr=crew(i); if(cr.length>=cap(i)) break; var cnt={}; RK.forEach(function(r){ cnt[r]=0; }); cr.forEach(function(c){ if(cnt[c.role]!=null) cnt[c.role]++; });
+          var rr=RK.slice().sort(function(a,b){ return cnt[a]-cnt[b]; })[0]; var r2=hireAsk(i,rr); if(!r2.ok){ why=r2.why||''; break; } got++; }
+        try{ toast(got?('👥 '+got+'명 채용 완료'+(why&&crew(i).length<cap(i)?' · '+why:'')):(why||'채용할 자리가 없어요'),2.6); if(got) snd('confirm',0.5); }catch(_){}
+        try{ rail(); }catch(_){}
+        try{ openCrew(); }catch(_){}
+        return; }
       if(act==='hire'){ e.preventDefault(); e.stopPropagation();
         var r=hireAsk(i,b.getAttribute('data-r'));
         if(!r.ok){ try{ toast(r.why||'',2.6); }catch(_){} } else { try{ rail(); }catch(_){} }

@@ -15100,6 +15100,9 @@ var V287=(function(){
       });
       if(n.length<ch){
         h+='<div class="v287hd">채용 <small>빈자리 '+(ch-n.length)+'명</small></div>';
+        /* v3.40 사용자 제보("한 명씩 계속 뽑아야 해서 층 늘면 못 한다") → 빈자리 한 번에 채우기(직무는 적은 쪽부터 고르게) */
+        var _ac=0, _cn=ch-n.length; for(var _q=0;_q<_cn;_q++){ _ac+=Math.round(ROLE[RK[_q%RK.length]].hire*(1+0.35*i)); }
+        h+='<button class="go v340all" data-v287="hireAll" data-i="'+i+'" '+(money<Math.round(ROLE[RK[0]].hire*(1+0.35*i))?'disabled':'')+'>👥 빈자리 '+_cn+'명 한 번에 채용 · 약 $'+_ac.toLocaleString()+'</button>';
         RK.forEach(function(r){
           var R=ROLE[r], cost=Math.round(R.hire*(1+0.35*i));
           h+='<div class="v287row"><div class="ic">'+R.ic+'</div><div class="tx"><b>'+R.n+' 채용</b><small>급여 $'+R.wage+'/일 · 등급 C~SSS 무작위</small></div>'+
@@ -15165,6 +15168,14 @@ var V287=(function(){
       if(act==='build'){ e.preventDefault(); e.stopPropagation(); try{ closeModalUI(); }catch(_){} try{ V285.openBranch(stg()); }catch(_){} return; }
       if(act==='staff'){ e.preventDefault(); e.stopPropagation(); TAB=Math.max(0,i); try{ openCrew(); }catch(_){} return; }
       if(act==='inv'){ e.preventDefault(); e.stopPropagation(); try{ openModal(invPanel(i)); }catch(_){} return; }
+      if(act==='hireAll'){ e.preventDefault(); e.stopPropagation();
+        var got=0, why='';
+        for(var _g=0;_g<12;_g++){ var cr=crew(i); if(cr.length>=cap(i)) break; var cnt={}; RK.forEach(function(r){ cnt[r]=0; }); cr.forEach(function(c){ if(cnt[c.role]!=null) cnt[c.role]++; });
+          var rr=RK.slice().sort(function(a,b){ return cnt[a]-cnt[b]; })[0]; var r2=hireAsk(i,rr); if(!r2.ok){ why=r2.why||''; break; } got++; }
+        try{ toast(got?('👥 '+got+'명 채용 완료'+(why&&crew(i).length<cap(i)?' · '+why:'')):(why||'채용할 자리가 없어요'),2.6); if(got) snd('confirm',0.5); }catch(_){}
+        try{ rail(); }catch(_){}
+        try{ openCrew(); }catch(_){}
+        return; }
       if(act==='hire'){ e.preventDefault(); e.stopPropagation();
         var r=hireAsk(i,b.getAttribute('data-r'));
         if(!r.ok){ try{ toast(r.why||'',2.6); }catch(_){} } else { try{ rail(); }catch(_){} }
