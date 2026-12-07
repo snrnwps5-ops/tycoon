@@ -43,6 +43,15 @@ exports.handler = async function (event) {
     let b; try { b = JSON.parse(event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : (event.body || '{}')); } catch (e) { return reply(400, { error: 'json' }); }
     const uid = String(b.uid || '');
     if (!/^[a-z0-9]{12,24}$/.test(uid)) return reply(400, { error: 'uid' });
+    /* v3.40: 이동 막힘 진단 — 별도 네임스페이스 k1/<uid>에 최근 20건만(u2/ 집계와 분리) */
+    if (b.ev === 'stuck') {
+      const k = b.k || {}, num = (v, lo, hi) => { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v * 100) / 100)) : 0; };
+      const rec = { t: Date.now(), s: int(b.stg, 0, 20), d: int(b.d, 0, 999), f: int(k.f, 0, 9), x: num(k.x, -50, 50), z: num(k.z, -50, 50), dx: num(k.dx, -1, 1), dz: num(k.dz, -1, 1), e: k.edge ? 1 : 0,
+        b: Array.isArray(k.b) && k.b.length === 4 ? k.b.map(v => num(v, -50, 50)) : null };
+      const sk = 'k1/' + uid; let arr = []; try { arr = (await store.get(sk, { type: 'json' })) || []; } catch (e) { arr = []; }
+      arr.push(rec); await store.setJSON(sk, arr.slice(-20));
+      return reply(200, { ok: 1 });
+    }
     const ev = b.ev === 'day' ? 'day' : 'sess';
     const now = Date.now(), key = 'u2/' + uid;
     let u = null; try { u = await store.get(key, { type: 'json' }); } catch (e) { u = null; }
@@ -55,6 +64,11 @@ exports.handler = async function (event) {
   }
 
   if (event.httpMethod === 'GET') {
+    if ((event.queryStringParameters || {}).stuck) {
+      const { blobs } = await store.list({ prefix: 'k1/' }); const out = [];
+      for (const bl of blobs.slice(0, 200)) { try { const a = await store.get(bl.key, { type: 'json' }); (a || []).forEach(r => out.push(r)); } catch (e) {} }
+      out.sort((p, q) => q.t - p.t); return reply(200, { 이동막힘_최근: out.slice(0, 100), 건수: out.length });
+    }
     const now = Date.now(), DAY = 864e5;
     const users = [];
     const { blobs } = await store.list({ prefix: 'u2/' });

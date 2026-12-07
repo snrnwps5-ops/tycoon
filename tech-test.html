@@ -4847,6 +4847,8 @@ function leadHTML(){ const sc=Math.max(0,Math.min(100,S.myScore||0)), wk=Math.ma
     (wk?'<span class="warn">· 경고 <b>'+wk+'</b>'+(wk>=2?' 강등 위험':'')+'</span>':'')+
     '<span class="sep">|</span>T.O. 정원 '+to+'</div><i class="lbfill"><s style="width:'+sc+'%"></s></i></div>'; }
 function crewHTML(){ try{ if(typeof V287!=='undefined'&&V287.tab()>0){ var _fh=V287.crewHTML(); if(_fh) return _fh; } }catch(e){} const avg=S.crew.length?Math.round(S.crew.reduce((a,c)=>a+(c.sat==null?70:c.sat),0)/S.crew.length):null, pc=20+15*S.crew.length; let h='<h2>👥 직원 관리</h2>'+((typeof V287!=='undefined')?V287.tabs():'')+'<p style="margin:-6px 0 4px;font-size:11px;color:#8a7a60">고용하면 매일 급여 · 바쁘면 만족도↓</p>'+v286ShardBar()+leadHTML()+(avg!=null?'<div class="dstat"><span>팀 만족도 '+satEmo(avg)+' '+avg+'</span><button id="party" style="width:auto;margin:0;padding:6px 10px;font-size:13px" '+(S.party===S.day||money<pc?'disabled':'')+'>🍕 회식 $'+pc+(S.party===S.day?' (완료)':'')+'</button></div>':'')+'<div style="display:flex;gap:6px;margin:2px 0 7px"><button id="ivOpen" data-hqiv="1" style="flex:1;min-width:0;margin:0;padding:8px;font-size:13px;background:linear-gradient(#5aa8ff,#2f6fd8);box-shadow:0 4px 0 #1c3f9a">🎙️ AI 면접 채용실</button><button data-bag="1" style="flex:0 0 92px;margin:0;padding:8px;font-size:13px;background:linear-gradient(#ffd76a,#e8a300);box-shadow:0 4px 0 #a06a00">🎒 가방</button></div>'+honorHTML()+'<div class="dlist">';
+  /* v3.40 사용자 제보("한 명씩 계속 뽑아야 함 → 모든 걸 한 번에") → 1F 빈 직무를 한 번에 채용(각 직무 첫 번째 후보) */
+  try{ const _emp=Object.keys(ROLES).filter(r=>S.day>=ROLE_UNLOCK[r]&&!S.crew.find(c=>c.role===r&&!c.extra)); if(_emp.length){ const _ac=_emp.reduce((a,r)=>a+candidates(r)[0].wage*5,0); h+='<button class="v340all" data-hireall1="1" '+(money<candidates(_emp[0])[0].wage*5?'disabled':'')+'>👥 빈 직무 '+_emp.length+'개 한 번에 채용 · 약 $'+_ac.toLocaleString()+'</button>'; } }catch(_){}
   Object.keys(ROLES).forEach(r=>{ const R=ROLES[r], lockD=ROLE_UNLOCK[r]; const lock=S.day<lockD; const cur=S.crew.find(c=>c.role===r&&!c.extra);
     const _pm=POSN_MAP[posnOf({role:r})];
     h+='<div class="crow'+(lock?' lock':'')+'"><h4><i style="background:'+R.c+'">'+R.ic+'</i>'+R.n+'<span class="psn" style="background:'+_pm.c+'">'+_pm.ic+' '+(_pm.k==='mgr'?'관리직':_pm.n)+'</span></h4><small>'+R.d+'</small>'+
@@ -4989,6 +4991,8 @@ function openCrew(){ openModal(crewHTML()); $('mbox').onclick=e=>{ if(slotClick(
   if(e.target.closest('[data-hqiv]')){ if(window.HQUI){ snd('ui',0.4); openIvPick(); } return; }
   const mdb=e.target.closest('[data-mgd]'); if(mdb){ const mc=S.crew[+mdb.dataset.mgd]; if(mc&&window.HQUI&&HQUI.openMgrDispatchModal){ snd('ui',0.4); closeModalUI(); HQUI.openMgrDispatchModal(mc,function(){ try{ refreshTags(); }catch(_){} openCrew(); }); } return; }
   const hqt=e.target.closest('[data-hqtr]'); if(hqt&&!lvHqOK(S.crew[+hqt.dataset.hqtr],false)){ snd('ui',0.4); window.__rtc=1; lvHqGate(S.crew[+hqt.dataset.hqtr]); const ok=$('mOk'); if(ok) ok.onclick=()=>{ closeModalUI(); setTimeout(openCrew,120); }; return; } if(hqt){ const hc=S.crew[+hqt.dataset.hqtr]; if(hc&&window.HQUI){ snd('ui',0.4); closeModalUI(); openHqTransferModal(hc,function(){ openCrew(); }); } return; }
+  if(e.target.closest('[data-hireall1]')){ let got=0; Object.keys(ROLES).forEach(r=>{ if(S.day<ROLE_UNLOCK[r]||S.crew.find(c=>c.role===r&&!c.extra)) return; const c=candidates(r)[0]; const cost=c.wage*5; if(money<cost) return; money-=cost; c.grade=capGradeS(crewGrade(c)); S.crew.push(c); addStaff(r,c); got++; });
+    if(got){ snd('level_up',0.5,1.1); bigBanner('👥 '+got+'명 채용!','빈 직무가 채워졌어요'); try{ confetti(player.pos.x,2.5,player.pos.z); }catch(_){} save(); } else { try{ toast('자금이 부족해요',2.2); }catch(_){} } openCrew(); return; }
   const hb=e.target.closest('[data-hire]'), tb=e.target.closest('[data-tr]');
   if(hb){ const [r,i]=hb.dataset.hire.split(':'); const c=candidates(r)[+i]; const cost=c.wage*5; if(money<cost) return; money-=cost; c.grade=capGradeS(crewGrade(c)); S.crew.push(c); addStaff(r,c); snd('level_up',0.5,1.1); bigBanner(c.name+' 채용!',ROLES[r].n+' 담당이 합류했어요'); confetti(player.pos.x,2.5,player.pos.z); save(); openCrew(); }
   const rb=e.target.closest('[data-rs2]'); if(rb){ const cur=S.crew.find(c=>c.role===rb.dataset.rs2); const rc=Math.round(cur.wage*3); if(money<rc) return; money-=rc; cur.wage=Math.round(cur.wage*1.15); cur.sat=Math.min(100,(cur.sat==null?70:cur.sat)+20); snd('coin',0.5); refreshTags(); save(); openCrew(); return; }
@@ -6776,6 +6780,23 @@ function statSend(ev){ try{ if(!statOn()) return; const st=(S.dayStars||[]).redu
     if(navigator.sendBeacon&&navigator.sendBeacon(STAT_URL,new Blob([body],{type:'text/plain'}))) return;
     fetch(STAT_URL,{method:'POST',body:body,mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{}); }catch(e){} }
 setTimeout(()=>statSend('sess'),4000);
+/* v3.40 사용자 제보("내 캐릭터가 어떤 벽에 막혀 안 나아간다") 진단: 조이스틱을 계속 미는데 0.8초 동안 거의 못 움직이면, 막은 충돌 상자 좌표·층·매장을 익명 통계로 1번 보낸다(30초에 1번까지). 화면엔 아무것도 안 뜬다 */
+var V340ST={t:0,last:0};
+function v340Stuck(mx,mz,ax,az,dt){ const want=Math.hypot(mx,mz); if(want<1e-4){ V340ST.t=0; return; }
+  /* 프레임마다 밀려났다 돌아오는 떨림이 있어서, 0.8초 창 안의 '순 이동거리'로 판정 */
+  if(!V340ST.t){ V340ST.ax=player.pos.x; V340ST.az=player.pos.z; V340ST.want=0; }
+  V340ST.t+=dt; V340ST.want+=want; if(V340ST.t<0.8) return;
+  const net=Math.hypot(player.pos.x-V340ST.ax,player.pos.z-V340ST.az), wantSum=V340ST.want; V340ST.t=0;
+  if(!(net<wantSum*0.12&&wantSum>0.5)) return;
+  if(performance.now()-V340ST.last<30000) return; V340ST.last=performance.now();
+  let bx=null; try{ const L=Math.hypot(mx,mz)||1; const b=collideBox(player.pos.x+mx/L*0.12,player.pos.z+mz/L*0.12,NAVR*1.02); if(b) bx=[b.x1,b.x2,b.z1,b.z2].map(v=>Math.round(v*100)/100); }catch(e){}
+  let fl=0; try{ fl=V287.cur(); }catch(e){}
+  const rec={x:Math.round(player.pos.x*100)/100,z:Math.round(player.pos.z*100)/100,dx:Math.round(mx/want*100)/100,dz:Math.round(mz/want*100)/100,f:fl,b:bx,edge:(player.pos.x<=SBL+0.02||player.pos.x>=STX-0.02||player.pos.z<=SBB+0.02||player.pos.z>=SBF-0.02)?1:0};
+  try{ const k='tech-stuck', a=JSON.parse(localStorage.getItem(k)||'[]'); a.push(Object.assign({s:STG,d:S.day|0,v:(typeof V==='string'?V:'')},rec)); localStorage.setItem(k,JSON.stringify(a.slice(-20))); }catch(e){}
+  try{ if(!statOn()) return; const body=JSON.stringify({uid:statUid(),ev:'stuck',d:S.day|0,stg:(typeof STG==='number'?STG:0),st:0,k:rec});
+    if(navigator.sendBeacon&&navigator.sendBeacon(STAT_URL,new Blob([body],{type:'text/plain'}))) return;
+    fetch(STAT_URL,{method:'POST',body:body,mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'}}).catch(()=>{}); }catch(e){} }
+
 (function(){ const _r=showResult; showResult=function(){ const r=_r.apply(this,arguments); setTimeout(()=>statSend('day'),1500); return r; }; })();
 /* ===== v2.43: 매장 확장 — 지점마다 한 번, 돈을 모아 오른쪽 벽을 터서 바닥을 넓힌다 (손님 +20%, 카메라 넓어짐) ===== */
 var EXP={on:false,hid:[]};
